@@ -2,17 +2,38 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NotificacionVoluntMatchMail;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
+    private function enviarCorreoSeguro(?string $correo, string $titulo, string $nombre, string $mensaje, ?string $detalle = null, string $textoBoton = 'Ir a mi Panel VoluntMatch', ?string $urlBoton = null): void
+    {
+        if (!$correo || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+            return;
+        }
+        try {
+            Mail::to($correo)->send(new NotificacionVoluntMatchMail(
+                $titulo,
+                $nombre,
+                $mensaje,
+                $detalle,
+                $textoBoton,
+                $urlBoton ?: url('/dashboard')
+            ));
+        } catch (\Throwable $e) {
+            // Evita interrumpir la operación si el servidor SMTP no responde
+        }
+    }
+
     public function index()
     {
         $this->asegurarColumnasYTablas();
@@ -64,11 +85,14 @@ class DashboardController extends Controller
                 $ong = ($conv && isset($conv->user_id)) ? $usuariosById->get($conv->user_id) : null;
 
                 $p->voluntario_nombre = $p->voluntario_nombre ?? $vol->name ?? 'Estudiante Registrado';
+                $p->voluntario_email = $p->voluntario_email ?? $vol->email ?? '';
                 $p->voluntario_dni = $p->voluntario_dni ?? $vol->dni ?? '---';
                 $p->voluntario_carrera = $p->voluntario_carrera ?? $vol->carrera ?? 'Estudiante UC';
+                $p->voluntario_foto = $vol ? $this->resolverFotoUrl($vol) : null;
+                $p->voluntario_iniciales = $this->obtenerIniciales($p->voluntario_nombre);
                 $p->universidad = $p->universidad ?? $vol->universidad ?? 'Universidad Continental';
                 $p->proyecto = $p->proyecto ?? $conv->titulo ?? 'Campaña de Voluntariado';
-                $p->organizacion = $p->organizacion ?? $conv->organizacion ?? $ong->name ?? 'ONG Aliada Cusco';
+                $p->organizacion = $p->organizacion ?? $conv->organizacion ?? $conv->ong_nombre ?? $ong->name ?? 'ONG Aliada Cusco';
                 $p->horas = $p->horas ?? $conv->horas ?? 0;
                 $p->horas_validadas = $p->horas_validadas ?? 0;
                 return $p;
@@ -85,25 +109,56 @@ class DashboardController extends Controller
                 $horasCert = $misPosts->where('estado', 'Completada')->sum(fn($p) => (int) ($p->horas_validadas ?: $p->horas));
                 $horasCurso = $misPosts->where('estado', 'Aprobada')->sum(fn($p) => (int) ($p->horas_validadas ?? 0));
                 $calificaciones = $misPosts->pluck('calificacion')->filter();
+
                 $vol->horas_certificadas = $horasCert;
                 $vol->horas_en_curso = $horasCurso;
                 $vol->porcentaje_meta = min(100, round(($horasCert / 100) * 100));
                 $vol->proyectos_count = $misPosts->count();
+                $vol->campanas_completadas = $misPosts->where('estado', 'Completada')->count();
+                $vol->campanas_aprobadas = $misPosts->where('estado', 'Aprobada')->count();
+                $vol->campanas_revision = $misPosts->where('estado', 'En revisión')->count();
                 $vol->rating_promedio = $calificaciones->isNotEmpty() ? round($calificaciones->avg(), 1) : 5.0;
                 $vol->historial_proyectos = $misPosts;
                 $vol->iniciales = $this->obtenerIniciales($vol->name ?? 'ES');
+                $vol->foto_url = $this->resolverFotoUrl($vol);
                 return $vol;
             })->sortByDesc('horas_certificadas')->values();
 
             $expedienteOngs = $organizaciones->map(function ($ong) use ($convocatorias, $postulaciones) {
-                $misConvs = $convocatorias->filter(fn($c) => ($c->user_id ?? null) == $ong->id || ($c->ong_id ?? null) == $ong->id || ($c->organizacion ?? '') === $ong->name)->values();
-                $misPosts = $postulaciones->filter(fn($p) => ($p->organizacion ?? '') === $ong->name)->values();
+                $misConvs = $convocatorias->filter(function ($c) use ($ong) {
+                    return ($c->user_id ?? null) == $ong->id
+                        || ($c->ong_id ?? null) == $ong->id
+                        || ($c->organizacion_id ?? null) == $ong->id
+                        || ($c->organizacion ?? '') === $ong->name
+                        || ($c->ong_nombre ?? '') === $ong->name;
+                })->map(function ($c) use ($postulaciones) {
+                    $inscritos = $postulaciones->filter(function ($p) use ($c) {
+                        return ($p->oportunidad_id ?? null) == $c->id
+                            || (($p->proyecto ?? '') === ($c->titulo ?? '') && ($p->organizacion ?? '') === ($c->organizacion ?? $c->ong_nombre ?? ''));
+                    })->values();
+
+                    $c->inscritos = $inscritos;
+                    $c->total_inscritos = $inscritos->count();
+                    $c->aprobados_count = $inscritos->whereIn('estado', ['Aprobada', 'Completada'])->count();
+                    $c->completados_count = $inscritos->where('estado', 'Completada')->count();
+                    return $c;
+                })->values();
+
+                $misConvIds = $misConvs->pluck('id')->all();
+                $misPosts = $postulaciones->filter(function ($p) use ($ong, $misConvIds) {
+                    return ($p->organizacion ?? '') === $ong->name
+                        || ($p->ong_id ?? null) == $ong->id
+                        || in_array($p->oportunidad_id ?? null, $misConvIds);
+                })->values();
+
                 $ong->campanas_lista = $misConvs;
                 $ong->total_campanas = $misConvs->count();
+                $ong->total_voluntarios_inscritos = $misPosts->count();
                 $ong->voluntarios_certificados = $misPosts->where('estado', 'Completada')->count();
                 $ong->horas_emitidas = $misPosts->where('estado', 'Completada')->sum(fn($p) => (int) ($p->horas_validadas ?: $p->horas));
                 $ong->estado_verificacion = $ong->estado_verificacion ?? 'Aprobado';
                 $ong->iniciales = $this->obtenerIniciales($ong->name ?? 'ON');
+                $ong->foto_url = $this->resolverFotoUrl($ong);
                 return $ong;
             })->values();
 
@@ -115,12 +170,12 @@ class DashboardController extends Controller
                 ? DB::table('consultas_contacto')->orderBy('id')->get()
                 : collect();
 
-            // Agrupar conversaciones por correo para el Chat de Soporte tipo 2 columnas
             $conversacionesAgrupadas = $consultasContacto
                 ->groupBy(fn($c) => strtolower(trim($c->correo)))
-                ->map(function ($grupo, $correoKey) {
+                ->map(function ($grupo, $correoKey) use ($usuarios) {
                     $ultimo = $grupo->last();
                     $pendientes = $grupo->where('estado', 'Pendiente')->count();
+                    $usuarioMatch = $usuarios->first(fn($u) => strtolower(trim($u->email ?? '')) === $correoKey);
                     $mensajesHilo = collect();
 
                     foreach ($grupo as $item) {
@@ -149,6 +204,7 @@ class DashboardController extends Controller
                         'correo' => $ultimo->correo,
                         'rol' => $ultimo->rol_remitente,
                         'iniciales' => $this->obtenerIniciales($ultimo->nombre),
+                        'foto_url' => $usuarioMatch ? $this->resolverFotoUrl($usuarioMatch) : null,
                         'ultimo_texto' => Str::limit($ultimo->mensaje, 48),
                         'ultima_hora' => \Carbon\Carbon::parse($ultimo->created_at)->format('H:i'),
                         'pendientes' => $pendientes,
@@ -214,6 +270,7 @@ class DashboardController extends Controller
                 $p->voluntario_nombre = $p->voluntario_nombre ?? $vol->name ?? 'Voluntario';
                 $p->voluntario_dni = $p->voluntario_dni ?? $vol->dni ?? '---';
                 $p->voluntario_carrera = $p->voluntario_carrera ?? $vol->carrera ?? '';
+                $p->voluntario_foto = $vol ? $this->resolverFotoUrl($vol) : null;
                 $p->proyecto = $p->proyecto ?? $conv->titulo ?? 'Campaña';
                 $p->horas = $p->horas ?? $conv->horas ?? 0;
                 $p->horas_validadas = $p->horas_validadas ?? 0;
@@ -318,6 +375,44 @@ class DashboardController extends Controller
     }
 
     // =========================================================================
+    // NOTIFICACIONES EN TIEMPO REAL PARA LA CAMPANITA GLOBAL
+    // =========================================================================
+    public function obtenerNotificacionesVivo()
+    {
+        $this->asegurarColumnasYTablas();
+
+        if (!Auth::check() || !Schema::hasTable('notificaciones')) {
+            return response()->json(['no_leidas' => 0, 'items' => []]);
+        }
+
+        $items = DB::table('notificaciones')
+            ->where('user_id', Auth::id())
+            ->orderByDesc('id')
+            ->limit(15)
+            ->get()
+            ->map(function ($n) {
+                return [
+                    'id' => $n->id,
+                    'tipo' => $n->tipo ?? 'info',
+                    'titulo' => $n->titulo,
+                    'mensaje' => $n->mensaje,
+                    'leida' => (bool) $n->leida,
+                    'tiempo' => $n->created_at ? \Carbon\Carbon::parse($n->created_at)->diffForHumans() : 'Reciente',
+                ];
+            });
+
+        $noLeidas = DB::table('notificaciones')
+            ->where('user_id', Auth::id())
+            ->where('leida', 0)
+            ->count();
+
+        return response()->json([
+            'no_leidas' => $noLeidas,
+            'items' => $items,
+        ]);
+    }
+
+    // =========================================================================
     // RECIBIR CONSULTA DESDE /contacto O DESDE EL MINI-CHAT DEL DASHBOARD
     // =========================================================================
     public function enviarConsultaContacto(Request $request)
@@ -352,14 +447,25 @@ class DashboardController extends Controller
             'updated_at' => now(),
         ]);
 
+        // Avisar al Admin por correo cuando llega un reporte o consulta
+        $this->enviarCorreoSeguro(
+            'admin@voluntmatch.edu.pe',
+            "Nuevo reporte/consulta: {$asunto}",
+            'Coordinación Proyección Social UC',
+            "Has recibido una nueva consulta o reporte en la bandeja de soporte de VoluntMatch Cusco.",
+            "Remitente: {$nombre} ({$rolRemitente})\nCorreo: {$correo}\nAsunto: {$asunto}\nMensaje: {$mensaje}",
+            'Responder en Bandeja Admin',
+            url('/dashboard')
+        );
+
         return response()->json([
             'ok' => true,
-            'message' => 'Tu mensaje fue enviado al Administrador. Recibirás la respuesta aquí mismo.'
+            'message' => 'Tu mensaje fue enviado al Administrador. Recibirás la respuesta aquí mismo y en tu correo.'
         ]);
     }
 
     // =========================================================================
-    // RESPUESTA DEL ADMIN DESDE EL CHAT DE 2 COLUMNAS -> NOTIFICACIÓN AL USUARIO
+    // RESPUESTA DEL ADMIN DESDE EL CHAT DE 2 COLUMNAS -> NOTIFICACIÓN Y CORREO AL USUARIO
     // =========================================================================
     public function adminResponderHiloChat(Request $request)
     {
@@ -420,17 +526,30 @@ class DashboardController extends Controller
             ]);
         }
 
-        $this->registrarLog('Soporte Chat', "Envió respuesta directa en chat a {$nombre} ({$correo})");
+        // Enviar correo real al usuario con la respuesta del Administrador
+        $this->enviarCorreoSeguro(
+            $correo,
+            'Nueva respuesta de Coordinación UC',
+            $usuarioDestino->name ?? $nombre,
+            'El equipo de Coordinación de Proyección Social ha respondido a tu consulta o reporte en VoluntMatch Cusco:',
+            $respuesta,
+            'Ver conversación en mi Panel',
+            url('/dashboard')
+        );
+
+        $this->registrarLog('Soporte Chat', "Envió respuesta directa en chat y correo a {$nombre} ({$correo})");
 
         return response()->json([
             'ok' => true,
             'hora' => now()->format('d/m H:i'),
-            'message' => 'Mensaje enviado y notificado al usuario.'
+            'message' => 'Mensaje enviado y notificado al correo del usuario.'
         ]);
     }
 
     public function actualizarPerfil(Request $request)
     {
+        $this->asegurarColumnasYTablas();
+
         $user = Auth::user();
         if (!$user) {
             return response()->json(['ok' => false, 'message' => 'Sesión no válida.'], 401);
@@ -455,6 +574,25 @@ class DashboardController extends Controller
         if (Schema::hasColumn('users', 'carrera') && $carrera !== '') $updates['carrera'] = $carrera;
         if (Schema::hasColumn('users', 'distrito') && $distrito !== '') $updates['distrito'] = $distrito;
 
+        $archivoFoto = $request->file('foto_perfil') ?? $request->file('foto') ?? $request->file('avatar');
+        if ($archivoFoto && $archivoFoto->isValid()) {
+            $ext = strtolower($archivoFoto->getClientOriginalExtension());
+            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'])) {
+                return response()->json(['ok' => false, 'message' => 'Formato de imagen no permitido. Usa JPG, PNG o WEBP.'], 422);
+            }
+            $directorio = public_path('uploads/perfiles');
+            if (!is_dir($directorio)) {
+                @mkdir($directorio, 0755, true);
+            }
+            $nombreArchivo = 'perfil_' . $user->id . '_' . time() . '.' . $ext;
+            $archivoFoto->move($directorio, $nombreArchivo);
+            $rutaRelativa = 'uploads/perfiles/' . $nombreArchivo;
+
+            if (Schema::hasColumn('users', 'foto_perfil')) $updates['foto_perfil'] = $rutaRelativa;
+            if (Schema::hasColumn('users', 'foto')) $updates['foto'] = $rutaRelativa;
+            if (Schema::hasColumn('users', 'avatar')) $updates['avatar'] = $rutaRelativa;
+        }
+
         if ($nuevaClave !== '') {
             if (strlen($nuevaClave) < 6) {
                 return response()->json(['ok' => false, 'message' => 'La nueva contraseña debe tener al menos 6 caracteres.'], 422);
@@ -464,7 +602,7 @@ class DashboardController extends Controller
 
         DB::table('users')->where('id', $user->id)->update($updates);
 
-        return response()->json(['ok' => true, 'message' => 'Tus datos de perfil se actualizaron correctamente.']);
+        return response()->json(['ok' => true, 'message' => 'Tus datos y foto de perfil se actualizaron correctamente.']);
     }
 
     public function marcarNotificacionesLeidas()
@@ -486,7 +624,30 @@ class DashboardController extends Controller
         $nuevo = $actual === 'Aprobado' ? 'Pendiente' : 'Aprobado';
         DB::table('users')->where('id', $id)->update(['estado_verificacion' => $nuevo, 'updated_at' => now()]);
         $this->registrarLog('Verificación ONG', "Cambió estado institucional de '{$ong->name}' a {$nuevo}");
-        return response()->json(['ok' => true, 'message' => "Estado de '{$ong->name}' actualizado a: {$nuevo}."]);
+
+        if ($nuevo === 'Aprobado') {
+            $this->enviarCorreoSeguro(
+                $ong->email,
+                '¡Tu Organización fue Aprobada!',
+                $ong->name,
+                'La Coordinación de Proyección Social ha verificado el RUC y aprobado institucionalmente a tu organización en VoluntMatch Cusco. Ya puedes publicar convocatorias y gestionar voluntarios.',
+                "RUC verificado: " . ($ong->ruc ?? '---') . "\nEstado institucional: Aprobado",
+                'Publicar mi Primera Campaña',
+                url('/dashboard')
+            );
+        } else {
+            $this->enviarCorreoSeguro(
+                $ong->email,
+                'Actualización de Estado Institucional',
+                $ong->name,
+                'El estado de verificación institucional de tu organización en VoluntMatch Cusco pasó a: Pendiente de revisión.',
+                'Si tienes alguna consulta, escríbenos desde la bandeja de soporte de tu panel.',
+                'Ir a mi Panel',
+                url('/dashboard')
+            );
+        }
+
+        return response()->json(['ok' => true, 'message' => "Estado de '{$ong->name}' actualizado a: {$nuevo} y notificado por correo."]);
     }
 
     public function adminResetPassword($id)
@@ -502,6 +663,16 @@ class DashboardController extends Controller
             'password' => Hash::make($claveTemporal),
             'updated_at' => now(),
         ]);
+
+        $this->enviarCorreoSeguro(
+            $target->email,
+            'Restablecimiento de Contraseña Temporal',
+            $target->name,
+            'La Coordinación de VoluntMatch Cusco ha generado una nueva contraseña temporal para tu cuenta.',
+            "Nueva contraseña temporal: {$claveTemporal}\nTe recomendamos cambiarla desde 'Editar Perfil' al ingresar.",
+            'Iniciar Sesión Ahora',
+            url('/login')
+        );
 
         $this->registrarLog('Seguridad / Contraseña', "Restableció contraseña temporal para {$target->name} ({$target->email})");
 
@@ -566,6 +737,17 @@ class DashboardController extends Controller
         if (Schema::hasColumn('users', 'distrito')) $data['distrito'] = $distrito;
 
         DB::table('users')->insert($data);
+
+        $this->enviarCorreoSeguro(
+            $email,
+            '¡Cuenta Institucional ONG Aprobada!',
+            $nombre,
+            'La Coordinación de Proyección Social ha dado de alta y aprobado a tu organización en VoluntMatch Cusco.',
+            "Usuario: {$email}\nContraseña inicial: {$password}\nRUC: {$ruc}",
+            'Ingresar a mi Panel ONG',
+            url('/login')
+        );
+
         $this->registrarLog('Alta Institucional', "Registró y aprobó nueva ONG '{$nombre}' (RUC: {$ruc})");
 
         return response()->json(['ok' => true, 'message' => "Organización '{$nombre}' registrada y aprobada. Clave inicial: {$password}"]);
@@ -617,6 +799,16 @@ class DashboardController extends Controller
             ]);
         }
 
+        $this->enviarCorreoSeguro(
+            $alumno->email,
+            '¡Horas Convalidadas y Certificado QR Emitido!',
+            $alumno->name,
+            "La Coordinación Universitaria ha validado {$horas} horas de Proyección Social por tu participación en '{$proyecto}'.",
+            "Código de verificación QR: {$codigoQr}\nYa puedes descargar o imprimir tu diploma oficial.",
+            'Descargar mi Certificado QR',
+            url("/certificado/{$postId}")
+        );
+
         $this->registrarLog('Convalidación Oficial', "Otorgó {$horas}h a {$alumno->name} ({$codigoQr})");
 
         return response()->json(['ok' => true, 'message' => "Se convalidaron {$horas} horas a {$alumno->name} y se emitió el certificado {$codigoQr}."]);
@@ -647,6 +839,16 @@ class DashboardController extends Controller
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+
+                $this->enviarCorreoSeguro(
+                    $dest->email,
+                    "Comunicado Oficial: {$titulo}",
+                    $dest->name,
+                    $mensaje,
+                    'Aviso emitido por Coordinación de Proyección Social - VoluntMatch Cusco.',
+                    'Ir a mi Panel',
+                    url('/dashboard')
+                );
             }
         }
 
@@ -709,6 +911,18 @@ class DashboardController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
+    private function resolverFotoUrl($usuario)
+    {
+        if (!$usuario) return null;
+        $raw = $usuario->foto_perfil ?? $usuario->foto ?? $usuario->avatar ?? $usuario->imagen ?? null;
+        if (!$raw || trim((string) $raw) === '') return null;
+        $raw = trim((string) $raw);
+        if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://') || str_starts_with($raw, 'data:')) {
+            return $raw;
+        }
+        return asset(ltrim($raw, '/'));
+    }
+
     private function obtenerIniciales($nombre)
     {
         $partes = preg_split('/\s+/', trim((string) $nombre));
@@ -730,10 +944,17 @@ class DashboardController extends Controller
 
     private function asegurarColumnasYTablas()
     {
-        if (Schema::hasTable('users') && !Schema::hasColumn('users', 'estado_verificacion')) {
-            Schema::table('users', function (Blueprint $table) {
-                $table->string('estado_verificacion')->default('Aprobado')->nullable();
-            });
+        if (Schema::hasTable('users')) {
+            if (!Schema::hasColumn('users', 'estado_verificacion')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->string('estado_verificacion')->default('Aprobado')->nullable();
+                });
+            }
+            if (!Schema::hasColumn('users', 'foto_perfil')) {
+                Schema::table('users', function (Blueprint $table) {
+                    $table->string('foto_perfil')->nullable();
+                });
+            }
         }
 
         if (!Schema::hasTable('admin_logs')) {

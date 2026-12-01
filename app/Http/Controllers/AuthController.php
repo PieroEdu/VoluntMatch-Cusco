@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NotificacionVoluntMatchMail;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 
 class AuthController extends Controller
@@ -69,7 +71,6 @@ class AuthController extends Controller
         $tipo = $request->input('tipo_usuario', 'estudiante');
 
         if ($tipo === 'organizacion') {
-            // Si viene dividido en prefijo (20/10) + 9 dígitos, lo unimos automáticamente
             if ($request->filled('ruc_prefijo') && $request->filled('ruc_resto')) {
                 $rucCompleto = preg_replace('/[^0-9]/', '', $request->input('ruc_prefijo') . $request->input('ruc_resto'));
                 $request->merge(['ruc' => $rucCompleto]);
@@ -113,7 +114,6 @@ class AuthController extends Controller
 
         $user = User::create($datosUsuario);
 
-        // Sincronizar columnas adicionales si existen en la tabla users
         $extra = [];
         if (Schema::hasColumn('users', 'rol')) {
             $extra['rol'] = $tipo === 'organizacion' ? 'organizacion' : 'voluntario';
@@ -123,6 +123,31 @@ class AuthController extends Controller
         }
         if (!empty($extra)) {
             DB::table('users')->where('id', $user->id)->update($extra);
+        }
+
+        // Notificaciones por correo al registrarse
+        try {
+            if ($tipo === 'organizacion') {
+                Mail::to($user->email)->send(new NotificacionVoluntMatchMail(
+                    'Registro de Organización Recibido',
+                    $user->name,
+                    'Hemos recibido la solicitud de registro institucional de tu organización en VoluntMatch Cusco. Nuestro equipo de Coordinación verificará tu RUC y te notificará por este medio.',
+                    "RUC registrado: {$user->ruc}\nDistrito: {$user->distrito}\nEstado inicial: Pendiente de verificación",
+                    'Ir a mi Panel Institucional',
+                    url('/dashboard')
+                ));
+            } else {
+                Mail::to($user->email)->send(new NotificacionVoluntMatchMail(
+                    '¡Bienvenido a VoluntMatch Cusco!',
+                    $user->name,
+                    'Tu cuenta de Estudiante Voluntario ya está activa. Explora las convocatorias disponibles en Cusco, acumula tus 100 horas de Proyección Social y obtén tus certificados oficiales con código QR.',
+                    "DNI: {$user->dni}\nCarrera: " . ($user->carrera ?? 'Estudiante Universitario'),
+                    'Explorar Campañas en Cusco',
+                    url('/oportunidades')
+                ));
+            }
+        } catch (\Throwable $e) {
+            // Silencioso para no interrumpir el registro
         }
 
         Auth::login($user);

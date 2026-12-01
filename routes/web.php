@@ -48,11 +48,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/logout', [AuthController::class, 'logout']);
     
-    // Voluntarios
+    // Voluntarios y Notificaciones en Vivo
     Route::get('/oportunidad/{id}/postular', [OportunidadController::class, 'vistaPostular'])->name('oportunidad.vista-postular');
     Route::post('/postular/{id}', [OportunidadController::class, 'postular'])->name('postular');
     Route::get('/certificado/{id}', [OportunidadController::class, 'verCertificado'])->name('certificado.ver');
     Route::get('/constancia-consolidada', [OportunidadController::class, 'constanciaConsolidada'])->name('constancia.consolidada');
+    Route::get('/notificaciones/vivo', [DashboardController::class, 'obtenerNotificacionesVivo'])->name('notificaciones.vivo');
     Route::post('/notificaciones/marcar-leidas', [DashboardController::class, 'marcarNotificacionesLeidas'])->name('notificaciones.leidas');
 
     // Donaciones Solidarias

@@ -91,10 +91,14 @@
 
         <div class="lg:col-span-5 glass-card rounded-3xl border border-slate-800 p-6 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="text-sm font-black text-white uppercase tracking-wider"><i class="bi bi-bell-fill text-purple-400 me-2"></i>Comunicados Recientes</h3>
+                <h3 class="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+                    <i class="bi bi-bell-fill text-purple-400"></i>Comunicados Recientes
+                    <span data-notif-badge class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white font-mono text-[10px]">0</span>
+                </h3>
+                <button type="button" onclick="marcarLeidasOng()" class="text-[11px] font-bold text-slate-400 hover:text-emerald-500 transition-colors">Marcar leídas</button>
             </div>
-            <div class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
-                @forelse($notificaciones->take(4) as $notif)
+            <div data-notif-list class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                @forelse($notificaciones->take(6) as $notif)
                     <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-1">
                         <span class="text-xs font-black text-purple-300 block">{{ $notif->titulo }}</span>
                         <p class="text-[11px] text-slate-300 leading-relaxed">{{ $notif->mensaje }}</p>
@@ -142,13 +146,13 @@
                             </td>
                             <td class="p-3 text-amberGlow-400 font-bold">{{ $sol->proyecto }}</td>
                             <td class="p-3 text-right space-x-1.5">
-                                <button onclick="abrirExpedientePostulante({{ $sol->id }})" class="px-3.5 py-1.5 rounded-lg bg-cyanNeon-500/20 text-cyanNeon-300 border border-cyanNeon-500/40 font-bold text-[11px] hover:bg-cyanNeon-500 hover:text-slate-950 transition-all">
+                                <button type="button" onclick="abrirExpedientePostulante({{ $sol->id }})" class="px-3.5 py-1.5 rounded-lg bg-cyanNeon-500/20 text-cyanNeon-300 border border-cyanNeon-500/40 font-bold text-[11px] hover:bg-cyanNeon-500 hover:text-slate-950 transition-all">
                                     <i class="bi bi-folder2-open me-1"></i> Ver Expediente
                                 </button>
-                                <button onclick="actualizarSolicitud({{ $sol->id }}, 'Aprobada')" class="px-3 py-1.5 rounded-lg bg-brand-500 text-slate-950 font-black text-[11px] hover:opacity-90">
+                                <button type="button" onclick="actualizarSolicitud({{ $sol->id }}, 'Aprobada')" class="px-3 py-1.5 rounded-lg bg-brand-500 text-slate-950 font-black text-[11px] hover:opacity-90">
                                     Aceptar (-1 cupo)
                                 </button>
-                                <button onclick="actualizarSolicitud({{ $sol->id }}, 'Rechazada')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold text-[11px] hover:bg-rose-500 hover:text-white">
+                                <button type="button" onclick="actualizarSolicitud({{ $sol->id }}, 'Rechazada')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/30 font-bold text-[11px] hover:bg-rose-500 hover:text-white">
                                     Rechazar
                                 </button>
                             </td>
@@ -178,7 +182,6 @@
                 @php
                     $esCerrada = ($conv->estado === 'Cerrada' || $conv->cupos_disponibles <= 0);
                     $voluntariosCampana = $voluntariosPorCampana->get($conv->id, collect());
-                    $donacionesCampana = isset($donacionesPorCampana) ? $donacionesPorCampana->get($conv->id, collect()) : collect();
                 @endphp
                 <div class="glass-card rounded-3xl border {{ $esCerrada ? 'border-rose-500/40' : 'border-slate-800' }} overflow-hidden">
                     <div class="p-6 bg-slate-900/80 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -201,9 +204,9 @@
 
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
                             <a href="{{ route('detalle-oportunidad', ['id' => $conv->id + 1000]) }}" class="px-3 py-2 rounded-xl bg-slate-800 text-cyanNeon-400 font-bold text-xs hover:bg-slate-700">Ver Pública</a>
-                            <button onclick="toggleEstadoConv({{ $conv->id }})" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">{{ $esCerrada ? 'Reabrir' : 'Cerrar Vacantes' }}</button>
+                            <button type="button" onclick="toggleEstadoConv({{ $conv->id }})" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">{{ $esCerrada ? 'Reabrir' : 'Cerrar Vacantes' }}</button>
                             <a href="{{ route('ong.campana.editar', ['id' => $conv->id]) }}" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-amberGlow-500 hover:text-slate-950 text-amberGlow-400 font-bold text-xs">Editar</a>
-                            <button onclick="eliminarConvocatoria({{ $conv->id }})" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white font-bold text-xs"><i class="bi bi-trash3-fill"></i></button>
+                            <button type="button" onclick="eliminarConvocatoria({{ $conv->id }}, this)" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white font-bold text-xs"><i class="bi bi-trash3-fill"></i></button>
                         </div>
                     </div>
 
@@ -240,8 +243,8 @@
                                                 </td>
                                                 <td class="p-3 text-right space-x-1">
                                                     @if($vol->estado === 'Aprobada')
-                                                        <button onclick="abrirModalAvance({{ $vol->id }}, '{{ addslashes($vol->voluntario_nombre) }}')" class="px-3 py-1.5 rounded-lg bg-cyanNeon-500/20 text-cyanNeon-300 font-bold text-[11px]">+ Horas</button>
-                                                        <button onclick="emitirCertificadoModal({{ $vol->id }}, '{{ addslashes($vol->voluntario_nombre) }}', {{ max($vol->horas_validadas, $vol->horas) }})" class="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-black text-[11px]">Dar Certificado</button>
+                                                        <button type="button" onclick="abrirModalAvance({{ $vol->id }}, '{{ addslashes($vol->voluntario_nombre) }}')" class="px-3 py-1.5 rounded-lg bg-cyanNeon-500/20 text-cyanNeon-300 font-bold text-[11px]">+ Horas</button>
+                                                        <button type="button" onclick="emitirCertificadoModal({{ $vol->id }}, '{{ addslashes($vol->voluntario_nombre) }}', {{ max($vol->horas_validadas, $vol->horas) }})" class="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-black text-[11px]">Dar Certificado</button>
                                                     @else
                                                         <a href="{{ route('certificado.ver', ['id' => $vol->id]) }}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-[11px]">Ver Certificado</a>
                                                     @endif
@@ -260,6 +263,15 @@
 </div>
 
 <script>
+    function marcarLeidasOng() {
+        fetch("{{ route('notificaciones.leidas') }}", {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+        }).then(() => {
+            if (typeof sincronizarNotificacionesEnVivo === 'function') sincronizarNotificacionesEnVivo();
+        });
+    }
+
     async function enviarMensajeSoporteOng(e) {
         e.preventDefault();
         const input = document.getElementById('ong-chat-input');
@@ -298,31 +310,29 @@
             html: `
                 <div class="text-left space-y-3 pt-2">
                     <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nombre de la Organización *</label>
-                        <input type="text" id="perf-ong-name" value="{{ addslashes($user->name) }}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                        <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Nombre de la Organización *</label>
+                        <input type="text" id="perf-ong-name" value="{{ addslashes($user->name) }}" class="swal2-input !m-0 !w-full !text-xs">
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Teléfono Institucional</label>
-                            <input type="text" id="perf-ong-tel" value="{{ addslashes($user->telefono ?? '') }}" placeholder="984000000" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                            <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Teléfono Institucional</label>
+                            <input type="text" id="perf-ong-tel" value="{{ addslashes($user->telefono ?? '') }}" placeholder="984000000" class="swal2-input !m-0 !w-full !text-xs">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Distrito Sede Cusco</label>
-                            <input type="text" id="perf-ong-dist" value="{{ addslashes($user->distrito ?? 'Cusco Centro') }}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                            <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Distrito Sede Cusco</label>
+                            <input type="text" id="perf-ong-dist" value="{{ addslashes($user->distrito ?? 'Cusco Centro') }}" class="swal2-input !m-0 !w-full !text-xs">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nueva Contraseña (Opcional)</label>
-                        <input type="password" id="perf-ong-pass" placeholder="Dejar vacío para conservar actual" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                        <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Nueva Contraseña (Opcional)</label>
+                        <input type="password" id="perf-ong-pass" placeholder="Dejar vacío para conservar actual" class="swal2-input !m-0 !w-full !text-xs">
                     </div>
                 </div>
             `,
             showCancelButton: true,
             confirmButtonText: 'Guardar Cambios',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#f59e0b',
-            background: '#0f172a',
-            color: '#fff',
+            confirmButtonColor: '#d97706',
             preConfirm: () => {
                 return fetch("{{ route('perfil.actualizar') }}", {
                     method: 'POST',
@@ -337,7 +347,7 @@
             }
         }).then(res => {
             if (res.isConfirmed && res.value.ok) {
-                Swal.fire({ title: '¡Perfil Actualizado!', text: res.value.message, icon: 'success', background: '#0f172a', color: '#fff' })
+                Swal.fire({ title: '¡Perfil Actualizado!', text: res.value.message, icon: 'success' })
                     .then(() => window.location.reload());
             }
         });
@@ -351,19 +361,17 @@
             Swal.fire({
                 title: `Expediente: ${p.voluntario_nombre}`,
                 html: `
-                    <div class="text-left space-y-2 text-xs text-slate-300 pt-2">
+                    <div class="text-left space-y-2 text-xs pt-2">
                         <p><b>Universidad:</b> ${p.universidad || 'No especificada'}</p>
                         <p><b>Carrera:</b> ${p.voluntario_carrera || 'Estudiante'}</p>
                         <p><b>DNI:</b> ${p.voluntario_dni || '---'} • <b>Tel:</b> ${p.telefono_contacto || '---'}</p>
-                        <p class="pt-2 border-t border-slate-800">${p.motivacion || 'Sin descripción.'}</p>
+                        <p class="pt-2 border-t border-slate-300 dark:border-slate-700">${p.motivacion || 'Sin descripción.'}</p>
                     </div>
                 `,
                 showCancelButton: true,
                 confirmButtonText: 'Aceptar (-1 cupo)',
                 cancelButtonText: 'Cerrar',
-                confirmButtonColor: '#10b981',
-                background: '#0f172a',
-                color: '#fff'
+                confirmButtonColor: '#059669'
             }).then((res) => { if (res.isConfirmed) actualizarSolicitud(postulacionId, 'Aprobada'); });
         });
     }
@@ -374,19 +382,17 @@
             title: 'Registrar Avance / Asistencia',
             html: `
                 <div class="text-left space-y-3 pt-1">
-                    <p class="text-xs text-slate-400">Voluntario: <b class="text-white">${nombreVoluntario}</b></p>
+                    <p class="text-xs opacity-80">Voluntario: <b>${nombreVoluntario}</b></p>
                     <div class="grid grid-cols-2 gap-2">
-                        <input type="date" id="av-fecha" value="${hoy}" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
-                        <input type="number" id="av-horas" value="4" min="1" max="40" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs font-bold">
+                        <input type="date" id="av-fecha" value="${hoy}" class="swal2-input !m-0 !w-full !text-xs">
+                        <input type="number" id="av-horas" value="4" min="1" max="40" class="swal2-input !m-0 !w-full !text-xs font-bold">
                     </div>
-                    <input type="text" id="av-actividad" placeholder="Actividad realizada..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                    <input type="text" id="av-actividad" placeholder="Actividad realizada..." class="swal2-input !m-0 !w-full !text-xs">
                 </div>
             `,
             showCancelButton: true,
             confirmButtonText: 'Guardar Avance',
-            confirmButtonColor: '#0ea5e9',
-            background: '#0f172a',
-            color: '#fff',
+            confirmButtonColor: '#0891b2',
             preConfirm: () => fetch(`/postulacion/${postulacionId}/registrar-avance`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
@@ -404,16 +410,14 @@
             title: 'Emitir Certificado Oficial',
             html: `
                 <div class="text-left space-y-3 pt-1">
-                    <p class="text-xs text-slate-300">Voluntario: <b>${nombreVoluntario}</b></p>
-                    <input type="number" id="input-horas-cumplidas" value="${horasSugeridas}" min="1" max="500" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-emerald-500/40 text-white text-sm font-black">
-                    <textarea id="input-resena-ong" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">Excelente compromiso y trabajo en equipo.</textarea>
+                    <p class="text-xs">Voluntario: <b>${nombreVoluntario}</b></p>
+                    <input type="number" id="input-horas-cumplidas" value="${horasSugeridas}" min="1" max="500" class="swal2-input !m-0 !w-full !text-sm font-black">
+                    <textarea id="input-resena-ong" rows="2" class="swal2-textarea !m-0 !w-full !text-xs">Excelente compromiso y trabajo en equipo.</textarea>
                 </div>
             `,
             showCancelButton: true,
-            confirmButtonColor: '#10b981',
-            confirmButtonText: 'Emitir Certificado',
-            background: '#0f172a',
-            color: '#fff'
+            confirmButtonColor: '#059669',
+            confirmButtonText: 'Emitir Certificado'
         }).then(result => {
             if (result.isConfirmed) {
                 actualizarSolicitud(postulacionId, 'Completada', document.getElementById('input-horas-cumplidas').value, 5, document.getElementById('input-resena-ong').value);
@@ -436,14 +440,23 @@
         }).then(() => window.location.reload());
     }
 
-    function eliminarConvocatoria(id) {
-        Swal.fire({ title: '¿Eliminar campaña?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#e11d48', background: '#0f172a', color: '#fff' })
-            .then(res => {
-                if (res.isConfirmed) {
-                    fetch(`/eliminar-convocatoria/${id}`, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' } })
-                        .then(() => window.location.reload());
-                }
-            });
+    async function eliminarConvocatoria(id, btn = null) {
+        if (btn && btn.dataset.eliminando === '1') return;
+        const confirmado = await window.vmConfirmar({
+            title: '¿Eliminar esta campaña?',
+            text: 'Se eliminará de forma permanente del catálogo de oportunidades.',
+            confirmButtonText: 'Sí, eliminar'
+        });
+        if (!confirmado) return;
+        if (btn) {
+            btn.dataset.eliminando = '1';
+            btn.disabled = true;
+        }
+        await fetch(`/eliminar-convocatoria/${id}`, {
+            method: 'DELETE',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+        });
+        window.location.reload();
     }
 </script>
 @endsection

@@ -2,16 +2,75 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NotificacionVoluntMatchMail;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 class OportunidadController extends Controller
 {
+    private function asegurarTablaNotificaciones()
+    {
+        if (!Schema::hasTable('notificaciones')) {
+            Schema::create('notificaciones', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('user_id');
+                $table->string('tipo', 50)->default('info');
+                $table->string('titulo');
+                $table->text('mensaje');
+                $table->unsignedBigInteger('postulacion_id')->nullable();
+                $table->boolean('leida')->default(false);
+                $table->timestamps();
+            });
+        } else {
+            Schema::table('notificaciones', function (Blueprint $table) {
+                if (!Schema::hasColumn('notificaciones', 'postulacion_id')) {
+                    $table->unsignedBigInteger('postulacion_id')->nullable();
+                }
+                if (!Schema::hasColumn('notificaciones', 'leida')) {
+                    $table->boolean('leida')->default(false);
+                }
+            });
+        }
+    }
+
+    private function crearNotificacion(int $userId, string $tipo, string $titulo, string $mensaje, ?int $postulacionId = null, ?string $detalleCorreo = null, ?string $textoBoton = 'Ir a mi Panel VoluntMatch', ?string $urlBoton = null)
+    {
+        try {
+            $this->asegurarTablaNotificaciones();
+            DB::table('notificaciones')->insert([
+                'user_id' => $userId,
+                'tipo' => $tipo,
+                'titulo' => $titulo,
+                'mensaje' => $mensaje,
+                'postulacion_id' => $postulacionId,
+                'leida' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            // Enviar también notificación al correo del destinatario
+            $usuario = DB::table('users')->where('id', $userId)->first();
+            if ($usuario && !empty($usuario->email) && filter_var($usuario->email, FILTER_VALIDATE_EMAIL)) {
+                Mail::to($usuario->email)->send(new NotificacionVoluntMatchMail(
+                    $titulo,
+                    $usuario->name ?? 'Usuario VoluntMatch',
+                    $mensaje,
+                    $detalleCorreo,
+                    $textoBoton,
+                    $urlBoton ?: url('/dashboard')
+                ));
+            }
+        } catch (\Throwable $e) {
+            // Silencioso para no interrumpir flujo principal
+        }
+    }
+
     private function asegurarTablasDonaciones()
     {
         if (Schema::hasTable('oportunidades')) {
@@ -43,7 +102,7 @@ class OportunidadController extends Controller
                 $table->string('donante_email')->nullable();
                 $table->string('donante_dni', 20)->nullable();
                 $table->boolean('es_anonimo')->default(false);
-                $table->string('metodo_pago', 50); // Yape / Plin / Tarjeta / Donación en Especie
+                $table->string('metodo_pago', 50);
                 $table->string('numero_operacion', 60)->nullable();
                 $table->decimal('monto', 10, 2)->default(0);
                 $table->string('detalle_especie')->nullable();
@@ -292,9 +351,6 @@ class OportunidadController extends Controller
         return view('detalle-oportunidad', compact('oportunidad', 'recomendadas', 'donacionesRecientes', 'rendicionesGasto'));
     }
 
-    // =========================================================================
-    // PANTALLAS DEDICADAS DE CREACIÓN / EDICIÓN DE CAMPAÑA (ONG)
-    // =========================================================================
     public function vistaCrearCampana()
     {
         $this->asegurarTablasDonaciones();
@@ -323,9 +379,6 @@ class OportunidadController extends Controller
         return view('ong.formulario-campana', compact('user', 'campana'));
     }
 
-    // =========================================================================
-    // PANTALLA DEDICADA DE POSTULACIÓN (VOLUNTARIO)
-    // =========================================================================
     public function vistaPostular($id)
     {
         $user = Auth::user();
@@ -391,7 +444,7 @@ class OportunidadController extends Controller
             }
         }
 
-        DB::table('postulaciones')->insert([
+        $postId = DB::table('postulaciones')->insertGetId([
             'user_id' => $user->id,
             'oportunidad_id' => $oportunidadDb ? $oportunidadDb->id : null,
             'ong_id' => $oportunidadDb ? $oportunidadDb->ong_id : null,
@@ -409,15 +462,50 @@ class OportunidadController extends Controller
             'updated_at' => now()
         ]);
 
+        // 1. Notificar por campanita y CORREO a la ONG dueña de la campaña
+        if ($oportunidadDb && $oportunidadDb->ong_id) {
+            $this->crearNotificacion(
+                (int) $oportunidadDb->ong_id,
+                'postulacion',
+                '¡Nueva Postulación Recibida!',
+                "{$user->name} ({$request->universidad}) ha postulado a tu campaña \"{$titulo}\". Evalúa su expediente desde tu panel.",
+                (int) $postId,
+                "Postulante: {$user->name}\nDNI: " . ($user->dni ?? '---') . "\nUniversidad: {$request->universidad} (Ciclo: {$request->ciclo})\nTeléfono: {$request->telefono_contacto}\nDisponibilidad: {$request->disponibilidad}",
+                'Revisar Postulante en mi Panel',
+                url('/dashboard')
+            );
+        }
+
+        // 2. Confirmación en campanita y CORREO del propio voluntario
+        $this->crearNotificacion(
+            (int) $user->id,
+            'info',
+            'Postulación Enviada Correctamente',
+            "Tu postulación a \"{$titulo}\" ({$organizacion}) fue registrada y está en revisión.",
+            (int) $postId,
+            "Campaña: {$titulo}\nOrganización: {$organizacion}\nHoras a certificar: {$horas} hrs\nEstado: En revisión",
+            'Ver mis Postulaciones',
+            url('/dashboard')
+        );
+
+        // 3. Notificar también a administradores
+        $admins = DB::table('users')->where('tipo_usuario', 'admin')->pluck('id');
+        foreach ($admins as $adminId) {
+            $this->crearNotificacion(
+                (int) $adminId,
+                'postulacion',
+                'Nueva Postulación en Plataforma',
+                "{$user->name} postuló a \"{$titulo}\" ({$organizacion}).",
+                (int) $postId
+            );
+        }
+
         return response()->json([
             'status' => 'success',
             'message' => '¡Tu ficha de postulación fue enviada exitosamente a la ONG!'
         ]);
     }
 
-    // =========================================================================
-    // PANTALLA DEDICADA DE DONACIÓN + VOUCHER OFICIAL SOLIDARIO
-    // =========================================================================
     public function vistaDonar($realId)
     {
         $this->asegurarTablasDonaciones();
@@ -498,18 +586,18 @@ class OportunidadController extends Controller
             DB::table('oportunidades')->where('id', $campana->id)->increment('monto_recaudado', $monto);
         }
 
-        // Notificar a la ONG sobre la nueva donación recibida
-        if ($campana->ong_id && Schema::hasTable('notificaciones')) {
+        if ($campana->ong_id) {
             $descAporte = $metodo === 'Donación en Especie' ? "bienes ({$detalleEspecie})" : "S/ " . number_format($monto, 2) . " vía {$metodo} (Op: {$numeroOperacion})";
-            DB::table('notificaciones')->insert([
-                'user_id' => $campana->ong_id,
-                'tipo' => 'donacion',
-                'titulo' => '¡Nueva Donación Solidaria Recibida!',
-                'mensaje' => "{$donanteNombre} registró un aporte de {$descAporte} para la campaña \"{$campana->titulo}\". Voucher: {$codigoComprobante}.",
-                'leida' => 0,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            $this->crearNotificacion(
+                (int) $campana->ong_id,
+                'donacion',
+                '¡Nueva Donación Solidaria Recibida!',
+                "{$donanteNombre} registró un aporte de {$descAporte} para la campaña \"{$campana->titulo}\". Voucher: {$codigoComprobante}.",
+                null,
+                "Donante: {$donanteNombre}\nAporte: {$descAporte}\nCódigo de Voucher: {$codigoComprobante}",
+                'Ver Voucher Solidario',
+                route('donacion.voucher', ['codigo' => $codigoComprobante])
+            );
         }
 
         return response()->json([
@@ -544,7 +632,6 @@ class OportunidadController extends Controller
         return view('voucher-donacion', compact('donacion'));
     }
 
-    // RENDICIÓN DE GASTOS TRANSPARENTE DE LA ONG
     public function registrarRendicionGasto(Request $request, $realId)
     {
         $this->asegurarTablasDonaciones();
@@ -869,16 +956,16 @@ class OportunidadController extends Controller
             'updated_at' => now()
         ]);
 
-        DB::table('notificaciones')->insert([
-            'user_id' => $postulacion->user_id,
-            'tipo' => 'avance',
-            'titulo' => 'Nuevas horas registradas (+' . $request->horas_registradas . ' hrs)',
-            'mensaje' => "{$user->name} registró +{$request->horas_registradas} hrs por \"{$request->actividad}\" en {$postulacion->proyecto}. Acumulas {$nuevoTotal}/{$postulacion->horas} hrs.",
-            'postulacion_id' => $id,
-            'leida' => false,
-            'created_at' => now(),
-            'updated_at' => now()
-        ]);
+        $this->crearNotificacion(
+            (int) $postulacion->user_id,
+            'avance',
+            'Nuevas horas registradas (+' . $request->horas_registradas . ' hrs)',
+            "{$user->name} registró +{$request->horas_registradas} hrs por \"{$request->actividad}\" en {$postulacion->proyecto}. Acumulas {$nuevoTotal}/{$postulacion->horas} hrs.",
+            (int) $id,
+            "Campaña: {$postulacion->proyecto}\nActividad: {$request->actividad}\nFecha: {$request->fecha}\nProgreso acumulado: {$nuevoTotal} / {$postulacion->horas} hrs",
+            'Ver mi Avance de Horas',
+            url('/dashboard')
+        );
 
         return response()->json([
             'status' => 'success',
@@ -924,16 +1011,29 @@ class OportunidadController extends Controller
                 }
             }
 
-            DB::table('notificaciones')->insert([
-                'user_id' => $postulacion->user_id,
-                'tipo' => 'aprobada',
-                'titulo' => '¡Fuiste aceptado en la campaña!',
-                'mensaje' => "{$user->name} aceptó tu postulación para \"{$postulacion->proyecto}\". Ya puedes coordinar tus jornadas por WhatsApp.",
-                'postulacion_id' => $id,
-                'leida' => false,
-                'created_at' => now(),
-                'updated_at' => now()
-            ]);
+            $this->crearNotificacion(
+                (int) $postulacion->user_id,
+                'aprobada',
+                '¡Fuiste aceptado en la campaña!',
+                "{$user->name} aceptó tu postulación para \"{$postulacion->proyecto}\". Ya puedes coordinar tus jornadas desde tu panel.",
+                (int) $id,
+                "Organización: {$user->name}\nCampaña: {$postulacion->proyecto}\nHoras a certificar: {$postulacion->horas} hrs",
+                'Ir a Mis Campañas Activas',
+                url('/dashboard')
+            );
+        }
+
+        if ($nuevoEstado === 'Rechazada' && $postulacion->estado !== 'Rechazada') {
+            $this->crearNotificacion(
+                (int) $postulacion->user_id,
+                'info',
+                'Actualización de Postulación',
+                "La organización {$user->name} ha cerrado la evaluación de tu solicitud para \"{$postulacion->proyecto}\". Te invitamos a explorar otras convocatorias disponibles en Cusco.",
+                (int) $id,
+                "Campaña: {$postulacion->proyecto}\nEstado: No seleccionado en esta convocatoria",
+                'Explorar Otras Campañas',
+                url('/oportunidades')
+            );
         }
 
         if ($nuevoEstado === 'Baja' && $postulacion->estado === 'Aprobada' && $postulacion->oportunidad_id) {
@@ -946,6 +1046,14 @@ class OportunidadController extends Controller
                     'updated_at' => now()
                 ]);
             }
+
+            $this->crearNotificacion(
+                (int) $postulacion->user_id,
+                'info',
+                'Baja de Participación Registrada',
+                "La organización {$user->name} registró tu baja en \"{$postulacion->proyecto}\".",
+                (int) $id
+            );
         }
 
         $datosActualizar = [
@@ -964,16 +1072,16 @@ class OportunidadController extends Controller
             $datosActualizar['calificacion'] = $calificacion;
             $datosActualizar['resena_ong'] = $resenaOng;
 
-            DB::table('notificaciones')->insert([
-                'user_id' => $postulacion->user_id,
-                'tipo' => 'certificado',
-                'titulo' => '¡Felicitaciones! Certificado Oficial Emitido',
-                'mensaje' => "La organización {$user->name} ha validado tus {$horasCumplidas} horas en \"{$postulacion->proyecto}\" y emitió tu Certificado Oficial ({$codigo}).",
-                'postulacion_id' => $id,
-                'leida' => false,
-                'created_at' => now(),
-                'updated_at' => now()
-            ]);
+            $this->crearNotificacion(
+                (int) $postulacion->user_id,
+                'certificado',
+                '¡Felicitaciones! Certificado Oficial QR Emitido',
+                "La organización {$user->name} ha validado tus {$horasCumplidas} horas en \"{$postulacion->proyecto}\" y emitió tu Certificado Oficial.",
+                (int) $id,
+                "Código Certificado QR: {$codigo}\nHoras validadas: {$horasCumplidas} hrs\nCalificación: {$calificacion}/5 estrellas\nObservación ONG: {$resenaOng}",
+                'Descargar mi Certificado QR',
+                url("/certificado/{$id}")
+            );
         }
 
         DB::table('postulaciones')->where('id', $id)->update($datosActualizar);
@@ -981,9 +1089,10 @@ class OportunidadController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => match($nuevoEstado) {
-                'Aprobada' => '¡Voluntario aceptado! Pasó a la lista de campaña y se descontó 1 vacante.',
+                'Aprobada' => '¡Voluntario aceptado! Pasó a la lista de campaña y se notificó a su correo.',
+                'Rechazada' => 'Solicitud rechazada y voluntario notificado por correo.',
                 'Baja' => 'Voluntario dado de baja. Se liberó +1 vacante automáticamente.',
-                'Completada' => '¡Campaña finalizada y Certificado Oficial emitido al estudiante!',
+                'Completada' => '¡Campaña finalizada y Certificado Oficial enviado al correo del estudiante!',
                 default => "Solicitud marcada como: {$nuevoEstado}"
             }
         ]);

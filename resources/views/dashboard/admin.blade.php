@@ -7,7 +7,6 @@
     $enProgresoCount = $progresoAlumnos->filter(fn($a) => $a->horas_certificadas > 0 && $a->horas_certificadas < 100)->count();
     $nuevosSinHorasCount = $progresoAlumnos->where('horas_certificadas', 0)->count();
     $ongsAprobadasCount = $expedienteOngs->where('estado_verificacion', 'Aprobado')->count();
-    // Logo oficial del Chatbot VoluntBot
     $botAdminLogo = 'https://i.postimg.cc/ZnFw58cV/0e85b099-bb9b-4769-a4be-5d1932f26711-removebg-preview.png';
 @endphp
 <style>
@@ -68,18 +67,90 @@
         color: #ffffff;
         box-shadow: 0 4px 20px -4px rgba(16, 185, 129, 0.25);
     }
-    .nav-admin-item.active .nav-icon { color: #34d399; transform: scale(1.1); }
+    html:not(.dark) .nav-admin-item.active {
+        color: #064e3b !important;
+        background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(6, 182, 212, 0.08)) !important;
+    }
+    .nav-admin-item.active .nav-icon { color: #10b981; transform: scale(1.1); }
 
     .pill-filter.active {
-        background: linear-gradient(90deg, #10b981, #22d3ee);
-        color: #020617;
-        border-color: transparent;
+        background: linear-gradient(90deg, #10b981, #22d3ee) !important;
+        color: #020617 !important;
+        border-color: transparent !important;
         font-weight: 900;
         box-shadow: 0 4px 16px -2px rgba(16, 185, 129, 0.4);
     }
+
+    /* =========================================================================
+       MODO CLARO COMPLETO PARA PANEL ADMINISTRADOR
+       ========================================================================= */
+    html:not(.dark) #admin-shell,
+    html:not(.dark) #admin-shell.bg-slate-950 {
+        background-color: #f1f5f9 !important;
+        color: #0f172a !important;
+    }
+    html:not(.dark) #admin-shell .bg-slate-950,
+    html:not(.dark) #admin-shell .bg-slate-950\/90,
+    html:not(.dark) #admin-shell .bg-slate-950\/80,
+    html:not(.dark) #admin-shell .bg-slate-950\/60,
+    html:not(.dark) #admin-shell .bg-slate-950\/40 {
+        background-color: #f8fafc !important;
+    }
+    html:not(.dark) #admin-shell .bg-slate-900,
+    html:not(.dark) #admin-shell .bg-slate-900\/95,
+    html:not(.dark) #admin-shell .bg-slate-900\/90,
+    html:not(.dark) #admin-shell .bg-slate-900\/85,
+    html:not(.dark) #admin-shell .bg-slate-900\/75,
+    html:not(.dark) #admin-shell .bg-slate-900\/40,
+    html:not(.dark) #admin-copiloto-panel {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+    }
+    html:not(.dark) #admin-shell .bg-slate-800,
+    html:not(.dark) #admin-shell .bg-slate-800\/90,
+    html:not(.dark) #admin-shell .bg-slate-800\/80,
+    html:not(.dark) #admin-shell .bg-slate-800\/70,
+    html:not(.dark) #admin-copiloto-panel .bg-slate-800\/90,
+    html:not(.dark) #admin-copiloto-panel .bg-slate-800\/95,
+    html:not(.dark) #admin-copiloto-panel .bg-slate-900,
+    html:not(.dark) #admin-copiloto-panel .bg-slate-950\/70,
+    html:not(.dark) #admin-copiloto-panel .bg-slate-950\/90 {
+        background-color: #f1f5f9 !important;
+        color: #1e293b !important;
+    }
+    html:not(.dark) #admin-copiloto-panel .bg-gradient-to-r.from-slate-950 {
+        background: linear-gradient(90deg, #f8fafc, #f3e8ff, #f8fafc) !important;
+    }
+    html:not(.dark) #admin-shell .border-slate-800,
+    html:not(.dark) #admin-shell .border-slate-800\/90,
+    html:not(.dark) #admin-shell .border-slate-800\/80,
+    html:not(.dark) #admin-shell .border-slate-700,
+    html:not(.dark) #admin-shell .border-slate-700\/80,
+    html:not(.dark) #admin-copiloto-panel .border-slate-800,
+    html:not(.dark) #admin-copiloto-panel .border-slate-700 {
+        border-color: #cbd5e1 !important;
+    }
+    html:not(.dark) #admin-shell .text-white,
+    html:not(.dark) #admin-copiloto-panel .text-white {
+        color: #0f172a !important;
+    }
+    html:not(.dark) #admin-shell .text-slate-200,
+    html:not(.dark) #admin-shell .text-slate-300,
+    html:not(.dark) #admin-copiloto-panel .text-slate-200,
+    html:not(.dark) #admin-copiloto-panel .text-slate-100 {
+        color: #334155 !important;
+    }
+    html:not(.dark) #admin-shell .text-slate-400,
+    html:not(.dark) #admin-shell .text-slate-500 {
+        color: #64748b !important;
+    }
+    html:not(.dark) #admin-shell #sidebar-badge-soporte.bg-rose-500 {
+        background-color: #e11d48 !important;
+        color: #ffffff !important;
+    }
 </style>
 
-<div class="min-h-screen bg-slate-950 text-slate-200 flex flex-col lg:flex-row relative overflow-x-hidden">
+<div id="admin-shell" class="min-h-screen bg-slate-950 text-slate-200 flex flex-col lg:flex-row relative overflow-x-hidden">
     
     <div class="fixed inset-0 pointer-events-none z-0">
         <div class="absolute -top-24 left-1/4 w-[620px] h-[360px] bg-brand-500/12 rounded-full blur-[150px] animate-pulse"></div>
@@ -99,16 +170,16 @@
                         <span class="text-[10px] font-mono font-bold text-cyanNeon-400 uppercase tracking-widest mt-1 block">Admin Console UC</span>
                     </div>
                 </a>
-                <button onclick="document.getElementById('menu-admin-links').classList.toggle('hidden')" class="lg:hidden px-3 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs">
+                <button type="button" onclick="document.getElementById('menu-admin-links').classList.toggle('hidden')" class="lg:hidden px-3 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs">
                     <i class="bi bi-list text-lg"></i>
                 </button>
             </div>
 
             <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800/90 flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-brand-500/20 text-brand-300 border border-brand-500/30 flex items-center justify-center font-black text-xs shrink-0">AD</div>
+                <div class="w-9 h-9 rounded-xl bg-brand-500/20 text-brand-400 border border-brand-500/30 flex items-center justify-center font-black text-xs shrink-0">AD</div>
                 <div class="min-w-0">
                     <p class="text-xs font-bold text-white truncate">{{ $user->name }}</p>
-                    <p class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+                    <p class="text-[10px] text-emerald-500 font-semibold flex items-center gap-1">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Cusco • En Línea
                     </p>
                 </div>
@@ -117,50 +188,50 @@
             <nav id="menu-admin-links" class="hidden lg:flex flex-col space-y-1.5">
                 <span class="text-[10px] font-black uppercase tracking-widest text-slate-500 px-3 pb-1">Gobierno del Sistema</span>
 
-                <button onclick="navegarSeccionAdmin('resumen', this)" class="nav-admin-item active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                <button type="button" onclick="navegarSeccionAdmin('resumen', this)" class="nav-admin-item active w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
                     <span class="flex items-center gap-3"><i class="bi bi-grid-1x2-fill nav-icon text-sm transition-transform"></i> Dashboard Ejecutivo</span>
-                    <span class="px-2 py-0.5 rounded-md bg-brand-500/20 text-brand-300 font-mono text-[10px]">KPI</span>
+                    <span class="px-2 py-0.5 rounded-md bg-brand-500/20 text-brand-400 font-mono text-[10px]">KPI</span>
                 </button>
 
-                <button onclick="navegarSeccionAdmin('alumnos', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                <button type="button" onclick="navegarSeccionAdmin('alumnos', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
                     <span class="flex items-center gap-3"><i class="bi bi-mortarboard-fill nav-icon text-sm transition-transform"></i> Directorio Estudiantes</span>
                     <span class="px-2 py-0.5 rounded-md bg-slate-800 text-cyanNeon-400 font-mono text-[10px]">{{ $voluntarios->count() }}</span>
                 </button>
 
-                <button onclick="navegarSeccionAdmin('ongs', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                <button type="button" onclick="navegarSeccionAdmin('ongs', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
                     <span class="flex items-center gap-3"><i class="bi bi-buildings-fill nav-icon text-sm transition-transform"></i> Directorio ONGs (RUC)</span>
                     <span class="px-2 py-0.5 rounded-md bg-slate-800 text-amberGlow-400 font-mono text-[10px]">{{ $expedienteOngs->count() }}</span>
                 </button>
 
-                <button onclick="navegarSeccionAdmin('consultas', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                <button type="button" onclick="navegarSeccionAdmin('consultas', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
                     <span class="flex items-center gap-3"><i class="bi bi-chat-dots-fill nav-icon text-sm transition-transform"></i> Mensajes y Soporte</span>
                     <span id="sidebar-badge-soporte" class="px-2 py-0.5 rounded-md {{ $consultasPendientesCount > 0 ? 'bg-rose-500 text-white animate-pulse' : 'bg-slate-800 text-slate-300' }} font-mono text-[10px]">{{ $consultasPendientesCount > 0 ? $consultasPendientesCount : $conversacionesAgrupadas->count() }}</span>
                 </button>
 
-                <button onclick="navegarSeccionAdmin('campanas', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                <button type="button" onclick="navegarSeccionAdmin('campanas', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
                     <span class="flex items-center gap-3"><i class="bi bi-megaphone-fill nav-icon text-sm transition-transform"></i> Moderación Campañas</span>
-                    <span class="px-2 py-0.5 rounded-md bg-slate-800 text-purple-300 font-mono text-[10px]">{{ $convocatorias->count() }}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-800 text-purple-400 font-mono text-[10px]">{{ $convocatorias->count() }}</span>
                 </button>
 
-                <button onclick="navegarSeccionAdmin('certificados', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                <button type="button" onclick="navegarSeccionAdmin('certificados', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
                     <span class="flex items-center gap-3"><i class="bi bi-qr-code-scan nav-icon text-sm transition-transform"></i> Certificados QR</span>
                     <span class="px-2 py-0.5 rounded-md bg-slate-800 text-emerald-400 font-mono text-[10px]">{{ $certificadosEmitidos->count() }}</span>
                 </button>
 
-                <button onclick="navegarSeccionAdmin('auditoria', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                <button type="button" onclick="navegarSeccionAdmin('auditoria', this)" class="nav-admin-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
                     <span class="flex items-center gap-3"><i class="bi bi-journal-code nav-icon text-sm transition-transform"></i> Bitácora Auditoría</span>
-                    <span class="px-2 py-0.5 rounded-md bg-slate-800 text-rose-300 font-mono text-[10px]">{{ $auditoriaLogs->count() }}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-800 text-rose-400 font-mono text-[10px]">{{ $auditoriaLogs->count() }}</span>
                 </button>
 
                 <div class="pt-3 border-t border-slate-800/80 space-y-1">
                     <span class="text-[10px] font-black uppercase tracking-widest text-slate-500 px-3 pb-1 block">Acciones Rápidas</span>
-                    <button onclick="abrirModalConvalidar()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-400 hover:bg-emerald-500/10 transition-all">
+                    <button type="button" onclick="abrirModalConvalidar()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-500 hover:bg-emerald-500/10 transition-all">
                         <i class="bi bi-patch-plus-fill"></i> Convalidar Horas Manual
                     </button>
-                    <button onclick="abrirModalNuevaOng()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-bold text-amberGlow-400 hover:bg-amberGlow-500/10 transition-all">
+                    <button type="button" onclick="abrirModalNuevaOng()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-bold text-amberGlow-500 hover:bg-amberGlow-500/10 transition-all">
                         <i class="bi bi-building-add"></i> Registrar Nueva ONG
                     </button>
-                    <button onclick="abrirModalComunicado()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-bold text-cyanNeon-400 hover:bg-cyanNeon-500/10 transition-all">
+                    <button type="button" onclick="abrirModalComunicado()" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-bold text-cyanNeon-500 hover:bg-cyanNeon-500/10 transition-all">
                         <i class="bi bi-broadcast"></i> Comunicado Global
                     </button>
                 </div>
@@ -173,7 +244,7 @@
             </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white font-bold text-xs transition-all">
+                <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-500 hover:text-white font-bold text-xs transition-all">
                     <i class="bi bi-box-arrow-left"></i> Cerrar Sesión Admin
                 </button>
             </form>
@@ -188,15 +259,109 @@
                 <p class="text-[11px] text-slate-400">Gestión integral de estudiantes, organizaciones RUC, certificaciones QR y VoluntBot Admin</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
-                <button onclick="abrirBuscadorGlobalAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-bold text-xs flex items-center gap-2 transition-all">
+                <!-- SELECTOR DESPLEGABLE DE 3 IDIOMAS CON BANDERAS REALES -->
+                <div class="relative vm-lang-dropdown">
+                    <button type="button" onclick="toggleMenuIdioma(this)" title="Idioma / Language / Simi"
+                            class="h-9 px-3 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 font-bold text-xs flex items-center gap-2 transition-all">
+                        <span data-lang-flag>
+                            <svg class="w-5 h-3.5 rounded-[3px] shadow-sm shrink-0 border border-black/10" viewBox="0 0 30 20">
+                                <rect width="10" height="20" x="0" fill="#D91023"/><rect width="10" height="20" x="10" fill="#FFFFFF"/><rect width="10" height="20" x="20" fill="#D91023"/>
+                            </svg>
+                        </span>
+                        <span data-lang-name class="hidden sm:inline">Español</span>
+                        <span data-lang-code class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-[10px] font-black">ES</span>
+                        <i class="bi bi-chevron-down text-[10px] opacity-70"></i>
+                    </button>
+
+                    <div data-lang-menu class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-1.5 z-50 space-y-1">
+                        <button type="button" data-lang-option="es" onclick="cambiarIdiomaSistema('es')"
+                                class="w-full px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-slate-800 text-left flex items-center justify-between gap-2 transition-colors">
+                            <span class="flex items-center gap-2.5">
+                                <svg class="w-5 h-3.5 rounded-[3px] shadow-sm shrink-0 border border-black/10" viewBox="0 0 30 20">
+                                    <rect width="10" height="20" x="0" fill="#D91023"/><rect width="10" height="20" x="10" fill="#FFFFFF"/><rect width="10" height="20" x="20" fill="#D91023"/>
+                                </svg>
+                                <span class="text-xs font-bold text-white">Español</span>
+                            </span>
+                            <span class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px] font-black">ES</span>
+                                <i data-lang-check class="bi bi-check-lg text-emerald-400 text-xs"></i>
+                            </span>
+                        </button>
+
+                        <button type="button" data-lang-option="en" onclick="cambiarIdiomaSistema('en')"
+                                class="w-full px-3 py-2.5 rounded-xl hover:bg-slate-800 text-left flex items-center justify-between gap-2 transition-colors">
+                            <span class="flex items-center gap-2.5">
+                                <svg class="w-5 h-3.5 rounded-[3px] shadow-sm shrink-0 border border-black/10" viewBox="0 0 30 20">
+                                    <rect width="30" height="20" fill="#B22234"/>
+                                    <rect y="2.85" width="30" height="2.85" fill="#FFFFFF"/>
+                                    <rect y="8.55" width="30" height="2.85" fill="#FFFFFF"/>
+                                    <rect y="14.25" width="30" height="2.85" fill="#FFFFFF"/>
+                                    <rect width="13" height="11.4" fill="#3C3B6E"/>
+                                    <circle cx="3" cy="3" r="0.8" fill="#FFF"/><circle cx="6.5" cy="3" r="0.8" fill="#FFF"/><circle cx="10" cy="3" r="0.8" fill="#FFF"/>
+                                    <circle cx="4.7" cy="5.7" r="0.8" fill="#FFF"/><circle cx="8.2" cy="5.7" r="0.8" fill="#FFF"/>
+                                    <circle cx="3" cy="8.4" r="0.8" fill="#FFF"/><circle cx="6.5" cy="8.4" r="0.8" fill="#FFF"/><circle cx="10" cy="8.4" r="0.8" fill="#FFF"/>
+                                </svg>
+                                <span class="text-xs font-bold text-white">English</span>
+                            </span>
+                            <span class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px] font-black">EN</span>
+                                <i data-lang-check class="bi bi-check-lg text-emerald-400 text-xs opacity-0"></i>
+                            </span>
+                        </button>
+
+                        <button type="button" data-lang-option="qu" onclick="cambiarIdiomaSistema('qu')"
+                                class="w-full px-3 py-2.5 rounded-xl hover:bg-slate-800 text-left flex items-center justify-between gap-2 transition-colors">
+                            <span class="flex items-center gap-2.5">
+                                <svg class="w-5 h-3.5 rounded-[3px] shadow-sm shrink-0 border border-black/10" viewBox="0 0 30 21">
+                                    <rect y="0" width="30" height="3" fill="#E40303"/>
+                                    <rect y="3" width="30" height="3" fill="#FF8C00"/>
+                                    <rect y="6" width="30" height="3" fill="#FFED00"/>
+                                    <rect y="9" width="30" height="3" fill="#008026"/>
+                                    <rect y="12" width="30" height="3" fill="#004DFF"/>
+                                    <rect y="15" width="30" height="3" fill="#24408E"/>
+                                    <rect y="18" width="30" height="3" fill="#732982"/>
+                                </svg>
+                                <span class="text-xs font-bold text-white">Quechua Cusqueño</span>
+                            </span>
+                            <span class="flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[10px] font-black">QU</span>
+                                <i data-lang-check class="bi bi-check-lg text-emerald-400 text-xs opacity-0"></i>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BOTÓN MODO CLARO / OSCURO -->
+                <button type="button" onclick="alternarTemaAdminSync()" title="Cambiar Modo Claro / Oscuro" class="w-9 h-9 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-700/80 text-amberGlow-400 flex items-center justify-center transition-all">
+                    <i id="admin-theme-icon" class="bi bi-moon-stars-fill text-sm"></i>
+                </button>
+
+                <!-- CAMPANITA DE NOTIFICACIONES EN VIVO -->
+                <div class="relative">
+                    <button type="button" onclick="toggleNotifAdminDropdown()" title="Notificaciones del Sistema" class="relative w-9 h-9 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 flex items-center justify-center transition-all">
+                        <i class="bi bi-bell-fill text-sm text-cyanNeon-400"></i>
+                        <span data-notif-badge class="hidden absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-mono font-black text-[9px]">0</span>
+                    </button>
+                    <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-4 z-50 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="text-xs font-black text-white uppercase tracking-wider">Avisos Recientes</span>
+                            <button type="button" onclick="marcarLeidasAdmin()" class="text-[11px] font-bold text-emerald-500 hover:underline">Marcar leídas</button>
+                        </div>
+                        <div data-notif-list class="space-y-2 max-h-60 overflow-y-auto text-xs">
+                            <p class="text-slate-500 text-center py-4">Sin notificaciones nuevas.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="abrirBuscadorGlobalAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 font-bold text-xs flex items-center gap-2 transition-all">
                     <i class="bi bi-search text-cyanNeon-400"></i>
                     <span class="hidden md:inline">Buscar rápido</span>
                     <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-400">Ctrl K</kbd>
                 </button>
-                <button onclick="toggleCopilotoAdmin()" class="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 font-bold text-xs flex items-center gap-2 transition-all">
+                <button type="button" onclick="toggleCopilotoAdmin()" class="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-400 font-bold text-xs flex items-center gap-2 transition-all">
                     <img src="{{ $botAdminLogo }}" alt="VoluntBot" class="w-4 h-4 object-contain"> VoluntBot Admin
                 </button>
-                <button onclick="abrirModalVerificadorQr()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyanNeon-400 font-bold text-xs flex items-center gap-1.5 transition-all">
+                <button type="button" onclick="abrirModalVerificadorQr()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyanNeon-400 font-bold text-xs flex items-center gap-1.5 transition-all">
                     <i class="bi bi-qr-code-scan"></i> Validar QR
                 </button>
                 <a href="{{ route('admin.exportar.csv') }}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-brand-500 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 hover:scale-105 transition-transform">
@@ -214,7 +379,7 @@
                         <div>
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Estudiantes</span>
                             <span class="text-3xl font-black text-white counter-kpi mt-1 block" data-target="{{ $voluntarios->count() }}">0</span>
-                            <span class="text-[11px] text-cyanNeon-400 font-bold mt-1 inline-flex items-center gap-1">
+                            <span class="text-[11px] text-cyanNeon-500 font-bold mt-1 inline-flex items-center gap-1">
                                 <i class="bi bi-arrow-up-right"></i> {{ $aptos100Count }} con 100h
                             </span>
                         </div>
@@ -235,7 +400,7 @@
                         <div>
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">ONGs Aliadas</span>
                             <span class="text-3xl font-black text-white counter-kpi mt-1 block" data-target="{{ $expedienteOngs->count() }}">0</span>
-                            <span class="text-[11px] text-amberGlow-400 font-bold mt-1 inline-flex items-center gap-1">
+                            <span class="text-[11px] text-amberGlow-500 font-bold mt-1 inline-flex items-center gap-1">
                                 <i class="bi bi-patch-check-fill"></i> {{ $ongsAprobadasCount }} aprobadas
                             </span>
                         </div>
@@ -252,7 +417,7 @@
                         <div>
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Campañas Cusco</span>
                             <span class="text-3xl font-black text-white counter-kpi mt-1 block" data-target="{{ $convocatorias->count() }}">0</span>
-                            <span class="text-[11px] text-purple-300 font-bold mt-1 inline-flex items-center gap-1">
+                            <span class="text-[11px] text-purple-500 font-bold mt-1 inline-flex items-center gap-1">
                                 <i class="bi bi-geo-alt-fill"></i> {{ $porDistrito->count() }} distritos
                             </span>
                         </div>
@@ -270,10 +435,10 @@
                         <div>
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Horas Certificadas</span>
                             <div class="flex items-baseline gap-1 mt-1">
-                                <span class="text-3xl font-black text-emerald-400 counter-kpi" data-target="{{ $totalHorasSistema }}">0</span>
+                                <span class="text-3xl font-black text-emerald-500 counter-kpi" data-target="{{ $totalHorasSistema }}">0</span>
                                 <span class="text-xs font-bold text-slate-400">hrs</span>
                             </div>
-                            <span class="text-[11px] text-emerald-400 font-bold mt-1 inline-flex items-center gap-1">
+                            <span class="text-[11px] text-emerald-500 font-bold mt-1 inline-flex items-center gap-1">
                                 <i class="bi bi-qr-code"></i> {{ $certificadosEmitidos->count() }} diplomas QR
                             </span>
                         </div>
@@ -300,7 +465,7 @@
                                         <h3 class="text-sm font-black text-white uppercase tracking-wider">Cobertura Cusco</h3>
                                         <p class="text-[11px] text-slate-400">Campañas por distrito</p>
                                     </div>
-                                    <span class="px-2.5 py-1 rounded-lg bg-cyanNeon-500/15 text-cyanNeon-400 font-mono text-[10px] font-bold">DIST</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-cyanNeon-500/15 text-cyanNeon-500 font-mono text-[10px] font-bold">DIST</span>
                                 </div>
                                 <div class="h-56"><canvas id="chartDistritos"></canvas></div>
                             </div>
@@ -311,7 +476,7 @@
                                         <h3 class="text-sm font-black text-white uppercase tracking-wider">Áreas Académicas</h3>
                                         <p class="text-[11px] text-slate-400">Proyectos sociales</p>
                                     </div>
-                                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 font-mono text-[10px] font-bold">ÁREAS</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-500 font-mono text-[10px] font-bold">ÁREAS</span>
                                 </div>
                                 <div class="h-56 flex items-center justify-center"><canvas id="chartCategorias"></canvas></div>
                             </div>
@@ -320,22 +485,26 @@
                         <div class="p-6 rounded-3xl bg-slate-900/85 border border-slate-800 space-y-4">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-sm font-black text-white uppercase tracking-wider">Líderes hacia las 100 Horas</h3>
-                                <button onclick="navegarSeccionAdmin('alumnos')" class="text-xs font-bold text-brand-400 hover:underline">Abrir directorio completo →</button>
+                                <button type="button" onclick="navegarSeccionAdmin('alumnos')" class="text-xs font-bold text-brand-500 hover:underline">Abrir directorio completo →</button>
                             </div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 @foreach($progresoAlumnos->take(3) as $top)
                                 <div onclick='abrirExpedienteAlumno(@json($top))' class="cursor-pointer p-4 rounded-2xl bg-slate-950/60 hover:bg-slate-950 border border-slate-800/80 hover:border-brand-500/50 transition-all hover:-translate-y-1 space-y-2.5">
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="flex items-center gap-2.5 min-w-0">
-                                            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-cyanNeon-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
-                                                {{ $top->iniciales }}
-                                            </div>
+                                            @if(!empty($top->foto_url))
+                                                <img src="{{ $top->foto_url }}" alt="{{ $top->name }}" class="w-9 h-9 rounded-full object-cover border border-brand-500/50 shrink-0">
+                                            @else
+                                                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-cyanNeon-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
+                                                    {{ $top->iniciales }}
+                                                </div>
+                                            @endif
                                             <div class="min-w-0">
                                                 <span class="font-bold text-white text-xs block truncate">{{ $top->name ?? 'Estudiante' }}</span>
                                                 <span class="text-[10px] text-slate-400 block truncate">{{ $top->carrera ?? 'Estudiante UC' }}</span>
                                             </div>
                                         </div>
-                                        <span class="text-xs font-black text-emerald-400 shrink-0">{{ $top->horas_certificadas }}h</span>
+                                        <span class="text-xs font-black text-emerald-500 shrink-0">{{ $top->horas_certificadas }}h</span>
                                     </div>
                                     <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
                                         <div class="h-full bg-gradient-to-r from-brand-500 to-emerald-400 transition-all duration-1000" style="width: {{ $top->porcentaje_meta }}%"></div>
@@ -346,24 +515,24 @@
                         </div>
                     </div>
 
-                    <div class="lg:col-span-4 p-6 rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border border-brand-500/30 flex flex-col justify-between space-y-5 shadow-2xl">
+                    <div class="lg:col-span-4 p-6 rounded-3xl bg-slate-900 border border-brand-500/30 flex flex-col justify-between space-y-5 shadow-2xl">
                         <div class="space-y-4">
                             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                                 <div class="flex items-center gap-2">
                                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                                     <h3 class="text-xs font-black text-white uppercase tracking-wider">Monitor Institucional</h3>
                                 </div>
-                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-mono text-[10px] font-bold">EN VIVO</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-mono text-[10px] font-bold">EN VIVO</span>
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
-                                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+                                <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
                                     <span class="text-[10px] text-slate-400 uppercase font-bold block">Aptos 100h</span>
-                                    <span class="text-2xl font-black text-emerald-400 mt-0.5 block">{{ $aptos100Count }}</span>
+                                    <span class="text-2xl font-black text-emerald-500 mt-0.5 block">{{ $aptos100Count }}</span>
                                 </div>
-                                <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+                                <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
                                     <span class="text-[10px] text-slate-400 uppercase font-bold block">Chats Soporte</span>
-                                    <span class="text-2xl font-black text-cyanNeon-400 mt-0.5 block">{{ $conversacionesAgrupadas->count() }}</span>
+                                    <span class="text-2xl font-black text-cyanNeon-500 mt-0.5 block">{{ $conversacionesAgrupadas->count() }}</span>
                                 </div>
                             </div>
 
@@ -375,7 +544,7 @@
                                             <span class="font-bold text-white block truncate">{{ $cLive->voluntario_nombre }}</span>
                                             <span class="text-[10px] text-slate-400 block truncate">{{ $cLive->proyecto }}</span>
                                         </div>
-                                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-mono font-bold text-[10px] shrink-0">
+                                        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 font-mono font-bold text-[10px] shrink-0">
                                             +{{ ($cLive->horas_validadas ?: $cLive->horas) }}h
                                         </span>
                                     </div>
@@ -386,10 +555,10 @@
                         </div>
 
                         <div class="space-y-2">
-                            <button onclick="toggleCopilotoAdmin('📊 Dame un diagnóstico ejecutivo del semestre actual')" class="w-full py-2.5 rounded-2xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 font-bold text-xs flex items-center justify-center gap-2 transition-all">
+                            <button type="button" onclick="toggleCopilotoAdmin('📊 Dame un diagnóstico ejecutivo del semestre actual')" class="w-full py-2.5 rounded-2xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-400 font-bold text-xs flex items-center justify-center gap-2 transition-all">
                                 <img src="{{ $botAdminLogo }}" alt="VoluntBot" class="w-4 h-4 object-contain"> Consultar a VoluntBot Admin
                             </button>
-                            <button onclick="navegarSeccionAdmin('consultas')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-brand-500 to-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider hover:scale-[1.02] transition-transform flex items-center justify-center gap-2">
+                            <button type="button" onclick="navegarSeccionAdmin('consultas')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-brand-500 to-emerald-400 text-slate-950 font-black text-xs uppercase tracking-wider hover:scale-[1.02] transition-transform flex items-center justify-center gap-2">
                                 <i class="bi bi-chat-dots-fill"></i> Abrir Bandeja de Soporte
                             </button>
                         </div>
@@ -401,7 +570,7 @@
             <section id="sec-admin-alumnos" class="admin-section hidden anim-entrada space-y-6">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-2xl font-black text-white tracking-tight">Directorio de Estudiantes <span class="text-brand-400 font-light italic">Voluntarios</span></h2>
+                        <h2 class="text-2xl font-black text-white tracking-tight">Directorio de Estudiantes <span class="text-brand-500 font-light italic">Voluntarios</span></h2>
                         <p class="text-xs text-slate-400 mt-0.5">{{ $voluntarios->count() }} estudiantes registrados • {{ $aptos100Count }} con meta de 100h completada</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
@@ -409,23 +578,23 @@
                             <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                             <input type="text" id="buscador-cards-alumnos" onkeyup="filtrarCardsAlumnos()" placeholder="Buscar nombre, DNI o carrera..." class="pl-9 pr-4 py-2.5 rounded-full bg-slate-900 border border-slate-800 text-white text-xs w-64 focus:border-brand-400 focus:outline-none">
                         </div>
-                        <button onclick="abrirModalConvalidar()" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-brand-500 to-emerald-400 text-slate-950 font-black text-xs shadow-lg shadow-brand-500/20 hover:scale-105 transition-transform">
+                        <button type="button" onclick="abrirModalConvalidar()" class="px-4 py-2.5 rounded-full bg-gradient-to-r from-brand-500 to-emerald-400 text-slate-950 font-black text-xs shadow-lg shadow-brand-500/20 hover:scale-105 transition-transform">
                             + Convalidar Horas
                         </button>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="setFiltroPillAlumno('todos', this)" class="pill-filter active px-4 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300 transition-all">
+                    <button type="button" onclick="setFiltroPillAlumno('todos', this)" class="pill-filter active px-4 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300 transition-all">
                         Todos <span class="ml-1 opacity-75">{{ $voluntarios->count() }}</span>
                     </button>
-                    <button onclick="setFiltroPillAlumno('apto', this)" class="pill-filter px-4 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300 transition-all">
+                    <button type="button" onclick="setFiltroPillAlumno('apto', this)" class="pill-filter px-4 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300 transition-all">
                         Aptos 100h <span class="ml-1 opacity-75">{{ $aptos100Count }}</span>
                     </button>
-                    <button onclick="setFiltroPillAlumno('progreso', this)" class="pill-filter px-4 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300 transition-all">
+                    <button type="button" onclick="setFiltroPillAlumno('progreso', this)" class="pill-filter px-4 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300 transition-all">
                         En Progreso <span class="ml-1 opacity-75">{{ $enProgresoCount }}</span>
                     </button>
-                    <button onclick="setFiltroPillAlumno('nuevo', this)" class="pill-filter px-4 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300 transition-all">
+                    <button type="button" onclick="setFiltroPillAlumno('nuevo', this)" class="pill-filter px-4 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300 transition-all">
                         Nuevos (0h) <span class="ml-1 opacity-75">{{ $nuevosSinHorasCount }}</span>
                     </button>
                 </div>
@@ -443,9 +612,13 @@
                                 <div class="space-y-3">
                                     <div class="flex items-start justify-between gap-2">
                                         <div class="flex items-center gap-3 min-w-0">
-                                            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-slate-800 to-slate-950 border border-brand-500/40 text-brand-300 font-black text-sm flex items-center justify-center shrink-0">
-                                                {{ $al->iniciales }}
-                                            </div>
+                                            @if(!empty($al->foto_url))
+                                                <img src="{{ $al->foto_url }}" alt="{{ $al->name }}" class="w-11 h-11 rounded-full object-cover border border-brand-500/50 shrink-0 shadow">
+                                            @else
+                                                <div class="w-11 h-11 rounded-full bg-slate-800 border border-brand-500/40 text-brand-400 font-black text-sm flex items-center justify-center shrink-0">
+                                                    {{ $al->iniciales }}
+                                                </div>
+                                            @endif
                                             <div class="min-w-0">
                                                 <h3 class="font-bold text-white text-sm truncate">{{ $al->name ?? 'Estudiante' }}</h3>
                                                 <p class="text-[11px] text-slate-400 truncate">{{ $al->carrera ?? 'Estudiante UC' }}</p>
@@ -453,20 +626,20 @@
                                         </div>
 
                                         @if($estadoAl === 'apto')
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-400 shrink-0">Apto 100h</span>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-500 shrink-0">Apto 100h</span>
                                         @elseif($estadoAl === 'progreso')
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyanNeon-500/20 text-cyanNeon-300 shrink-0">Activo</span>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyanNeon-500/20 text-cyanNeon-500 shrink-0">Activo</span>
                                         @else
-                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amberGlow-500/20 text-amberGlow-300 shrink-0">Nuevo</span>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amberGlow-500/20 text-amberGlow-500 shrink-0">Nuevo</span>
                                         @endif
                                     </div>
 
                                     <div class="flex items-center justify-between text-xs pt-1">
-                                        <span class="text-amberGlow-400 font-bold flex items-center gap-1">
-                                            ★★★★★ <span class="text-slate-300 font-mono text-[11px]">{{ number_format($al->rating_promedio, 1) }}</span>
+                                        <span class="text-cyanNeon-500 font-bold flex items-center gap-1">
+                                            <i class="bi bi-folder2-open"></i> {{ $al->proyectos_count }} {{ $al->proyectos_count === 1 ? 'campaña' : 'campañas' }}
                                         </span>
                                         <span class="text-slate-300 font-bold">
-                                            <strong class="text-emerald-400">{{ $al->horas_certificadas }}h</strong> / 100h
+                                            <strong class="text-emerald-500">{{ $al->horas_certificadas }}h</strong> / 100h
                                         </span>
                                     </div>
 
@@ -484,7 +657,7 @@
                                     <button type="button" onclick='abrirExpedienteAlumno(@json($al))' class="py-2 px-3 rounded-full bg-slate-950 hover:bg-brand-500 text-white hover:text-slate-950 border border-slate-700 hover:border-brand-500 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
                                         <i class="bi bi-eye"></i> Ver Ficha
                                     </button>
-                                    <button type="button" onclick="abrirChatConUsuario('{{ addslashes($al->email) }}', '{{ addslashes($al->name) }}', 'Voluntario')" class="py-2 px-3 rounded-full bg-slate-800/70 hover:bg-cyanNeon-500/20 text-slate-200 hover:text-cyanNeon-300 border border-slate-700 hover:border-cyanNeon-500/40 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+                                    <button type="button" onclick="abrirChatConUsuario('{{ addslashes($al->email) }}', '{{ addslashes($al->name) }}', 'Voluntario')" class="py-2 px-3 rounded-full bg-slate-800/70 hover:bg-cyanNeon-500/20 text-slate-200 hover:text-cyanNeon-500 border border-slate-700 hover:border-cyanNeon-500/40 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
                                         <i class="bi bi-chat-left-text"></i> Mensaje
                                     </button>
                                 </div>
@@ -497,7 +670,7 @@
                     <div class="xl:col-span-3 p-6 rounded-3xl bg-slate-900/90 border border-slate-800 space-y-5 sticky top-24">
                         <div class="flex items-center justify-between">
                             <h3 class="text-sm font-black text-white">Cobertura 100h</h3>
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">● Live</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">● Live</span>
                         </div>
 
                         <div class="relative h-44 flex items-center justify-center">
@@ -530,12 +703,12 @@
             <section id="sec-admin-ongs" class="admin-section hidden anim-entrada space-y-6">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-2xl font-black text-white tracking-tight">Directorio de ONGs <span class="text-amberGlow-400 font-light italic">Aliadas Cusco</span></h2>
+                        <h2 class="text-2xl font-black text-white tracking-tight">Directorio de ONGs <span class="text-amberGlow-500 font-light italic">Aliadas Cusco</span></h2>
                         <p class="text-xs text-slate-400 mt-0.5">{{ $expedienteOngs->count() }} organizaciones verificadas con RUC SUNAT</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5">
                         <input type="text" id="buscador-cards-ongs" onkeyup="filtrarCardsOngs()" placeholder="Buscar ONG, RUC o distrito..." class="px-4 py-2.5 rounded-full bg-slate-900 border border-slate-800 text-white text-xs w-64 focus:border-amberGlow-400 focus:outline-none">
-                        <button onclick="abrirModalNuevaOng()" class="px-4 py-2.5 rounded-full bg-amberGlow-400 text-slate-950 font-black text-xs hover:scale-105 transition-transform">
+                        <button type="button" onclick="abrirModalNuevaOng()" class="px-4 py-2.5 rounded-full bg-amberGlow-400 text-slate-950 font-black text-xs hover:scale-105 transition-transform">
                             + Registrar ONG
                         </button>
                     </div>
@@ -550,27 +723,31 @@
                             <div class="space-y-3">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-11 h-11 rounded-full bg-amberGlow-500/15 border border-amberGlow-500/40 text-amberGlow-300 font-black text-sm flex items-center justify-center shrink-0">
-                                            {{ $ong->iniciales }}
-                                        </div>
+                                        @if(!empty($ong->foto_url))
+                                            <img src="{{ $ong->foto_url }}" alt="{{ $ong->name }}" class="w-11 h-11 rounded-full object-cover border border-amberGlow-500/50 shrink-0 shadow">
+                                        @else
+                                            <div class="w-11 h-11 rounded-full bg-amberGlow-500/15 border border-amberGlow-500/40 text-amberGlow-500 font-black text-sm flex items-center justify-center shrink-0">
+                                                {{ $ong->iniciales }}
+                                            </div>
+                                        @endif
                                         <div class="min-w-0">
                                             <h3 class="font-bold text-white text-sm truncate">{{ $ong->name ?? 'ONG' }}</h3>
                                             <p class="text-[11px] text-slate-400 truncate">{{ $ong->distrito ?? 'Cusco Centro' }}</p>
                                         </div>
                                     </div>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black {{ $aprobada ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amberGlow-500/20 text-amberGlow-300' }} shrink-0">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black {{ $aprobada ? 'bg-emerald-500/20 text-emerald-500' : 'bg-amberGlow-500/20 text-amberGlow-500' }} shrink-0">
                                         {{ $aprobada ? 'RUC Activo' : 'Pendiente' }}
                                     </span>
                                 </div>
 
                                 <div class="flex items-center justify-between text-xs pt-1">
-                                    <span class="text-slate-300 font-bold"><strong class="text-white">{{ $ong->total_campanas }}</strong> campañas</span>
-                                    <span class="text-emerald-400 font-bold">{{ $ong->horas_emitidas }} hrs emitidas</span>
+                                    <span class="text-slate-300 font-bold"><strong class="text-white">{{ $ong->total_campanas }}</strong> campañas • <strong class="text-cyanNeon-500">{{ $ong->total_voluntarios_inscritos }}</strong> inscritos</span>
+                                    <span class="text-emerald-500 font-bold">{{ $ong->horas_emitidas }} hrs</span>
                                 </div>
 
                                 <div class="space-y-0.5 text-[11px] text-slate-400">
                                     <p class="truncate text-slate-300">{{ $ong->email }}</p>
-                                    <p class="font-mono text-amberGlow-400">RUC: {{ $ong->ruc ?? 'Sin RUC' }} • {{ $ong->telefono ?? 'Sin tel.' }}</p>
+                                    <p class="font-mono text-amberGlow-500">RUC: {{ $ong->ruc ?? 'Sin RUC' }} • {{ $ong->telefono ?? 'Sin tel.' }}</p>
                                 </div>
                             </div>
 
@@ -578,7 +755,7 @@
                                 <button type="button" onclick='abrirExpedienteOng(@json($ong))' class="py-2 px-3 rounded-full bg-slate-950 hover:bg-amberGlow-400 text-white hover:text-slate-950 border border-slate-700 hover:border-amberGlow-400 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
                                     <i class="bi bi-eye"></i> Ver Ficha
                                 </button>
-                                <button type="button" onclick="abrirChatConUsuario('{{ addslashes($ong->email) }}', '{{ addslashes($ong->name) }}', 'ONG / Organización')" class="py-2 px-3 rounded-full bg-slate-800/70 hover:bg-cyanNeon-500/20 text-slate-200 hover:text-cyanNeon-300 border border-slate-700 hover:border-cyanNeon-500/40 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+                                <button type="button" onclick="abrirChatConUsuario('{{ addslashes($ong->email) }}', '{{ addslashes($ong->name) }}', 'ONG / Organización')" class="py-2 px-3 rounded-full bg-slate-800/70 hover:bg-cyanNeon-500/20 text-slate-200 hover:text-cyanNeon-500 border border-slate-700 hover:border-cyanNeon-500/40 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
                                     <i class="bi bi-chat-left-text"></i> Mensaje
                                 </button>
                             </div>
@@ -616,9 +793,13 @@
                                         data-nombre="{{ strtolower($convChat['nombre'] . ' ' . $convChat['correo']) }}"
                                         class="chat-thread-btn w-full text-left p-4 hover:bg-slate-900/90 transition-all flex items-center justify-between gap-3 {{ $idx === 0 ? 'bg-slate-900 border-l-4 border-brand-400' : '' }}">
                                     <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-10 h-10 rounded-full {{ $convChat['rol'] === 'ONG / Organización' ? 'bg-amberGlow-500/20 text-amberGlow-300 border border-amberGlow-500/40' : 'bg-brand-500/20 text-brand-300 border border-brand-500/40' }} font-black text-xs flex items-center justify-center shrink-0">
-                                            {{ $convChat['iniciales'] }}
-                                        </div>
+                                        @if(!empty($convChat['foto_url']))
+                                            <img src="{{ $convChat['foto_url'] }}" alt="{{ $convChat['nombre'] }}" class="w-10 h-10 rounded-full object-cover border border-brand-500/40 shrink-0">
+                                        @else
+                                            <div class="w-10 h-10 rounded-full {{ $convChat['rol'] === 'ONG / Organización' ? 'bg-amberGlow-500/20 text-amberGlow-500 border border-amberGlow-500/40' : 'bg-brand-500/20 text-brand-500 border border-brand-500/40' }} font-black text-xs flex items-center justify-center shrink-0">
+                                                {{ $convChat['iniciales'] }}
+                                            </div>
+                                        @endif
                                         <div class="min-w-0">
                                             <strong class="text-xs text-white truncate block">{{ $convChat['nombre'] }}</strong>
                                             <p class="text-[11px] text-slate-400 truncate mt-0.5">{{ $convChat['ultimo_texto'] }}</p>
@@ -644,18 +825,18 @@
                     <div class="lg:col-span-8 flex flex-col justify-between bg-slate-900/40">
                         <div class="p-4 border-b border-slate-800 bg-slate-950/40 flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
-                                <div id="chat-active-avatar" class="w-10 h-10 rounded-full bg-brand-500/20 border border-brand-500/40 text-brand-300 font-black text-xs flex items-center justify-center">
+                                <div id="chat-active-avatar" class="w-10 h-10 rounded-full bg-brand-500/20 border border-brand-500/40 text-brand-500 font-black text-xs flex items-center justify-center overflow-hidden">
                                     VM
                                 </div>
                                 <div>
                                     <h3 id="chat-active-nombre" class="text-sm font-black text-white">Selecciona una conversación</h3>
-                                    <p id="chat-active-meta" class="text-[11px] text-emerald-400 flex items-center gap-1.5">
+                                    <p id="chat-active-meta" class="text-[11px] text-emerald-500 flex items-center gap-1.5">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Respuesta sincronizada con Dashboard del usuario
                                     </p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
-                                <button type="button" id="btn-sugerir-ia-chat" onclick="sugerirRespuestaChatIA()" class="px-3 py-1.5 rounded-full bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 font-bold text-[11px] flex items-center gap-1.5 transition-all">
+                                <button type="button" id="btn-sugerir-ia-chat" onclick="sugerirRespuestaChatIA()" class="px-3 py-1.5 rounded-full bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-400 font-bold text-[11px] flex items-center gap-1.5 transition-all">
                                     <img src="{{ $botAdminLogo }}" alt="IA" class="w-3.5 h-3.5 object-contain"> Sugerir Respuesta IA
                                 </button>
                                 <span id="chat-active-rol" class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 font-mono text-[10px] font-bold">Soporte UC</span>
@@ -707,24 +888,24 @@
                                         <div class="text-[11px] text-slate-400">{{ $c->organizacion ?? 'ONG Aliada' }}</div>
                                     </td>
                                     <td class="p-3">
-                                        <span class="text-amberGlow-400 font-bold block">{{ $c->categoria ?? 'General' }}</span>
+                                        <span class="text-amberGlow-500 font-bold block">{{ $c->categoria ?? 'General' }}</span>
                                         <span class="text-[11px] text-slate-400">{{ $c->distrito ?? 'Cusco' }}</span>
                                     </td>
                                     <td class="p-3">
                                         <span class="font-bold text-white">{{ $c->cupos_disponibles ?? $c->cupos ?? 0 }}/{{ $c->cupos ?? 0 }} libres</span>
-                                        <span class="block text-[11px] text-emerald-400">{{ $c->horas ?? 0 }} horas</span>
+                                        <span class="block text-[11px] text-emerald-500">{{ $c->horas ?? 0 }} horas</span>
                                     </td>
                                     <td class="p-3">
-                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ $cerrada ? 'bg-rose-500/20 text-rose-400' : 'bg-emerald-500/20 text-emerald-400' }}">
+                                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold {{ $cerrada ? 'bg-rose-500/20 text-rose-500' : 'bg-emerald-500/20 text-emerald-500' }}">
                                             {{ $c->estado ?? 'Activa' }}
                                         </span>
                                     </td>
                                     <td class="p-3 text-right space-x-1">
-                                        <a href="{{ route('detalle-oportunidad', ['id' => $c->id + 1000]) }}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-cyanNeon-400 font-bold text-[11px]">Ver</a>
-                                        <button onclick="toggleCampanaAdmin({{ $c->id }})" class="px-3 py-1.5 rounded-lg bg-brand-500/20 text-brand-300 border border-brand-500/40 font-bold text-[11px] hover:bg-brand-500 hover:text-slate-950">
+                                        <a href="{{ route('detalle-oportunidad', ['id' => $c->id + 1000]) }}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-cyanNeon-500 font-bold text-[11px]">Ver</a>
+                                        <button type="button" onclick="toggleCampanaAdmin({{ $c->id }})" class="px-3 py-1.5 rounded-lg bg-brand-500/20 text-brand-500 border border-brand-500/40 font-bold text-[11px] hover:bg-brand-500 hover:text-slate-950">
                                             {{ $cerrada ? 'Reactivar' : 'Pausar' }}
                                         </button>
-                                        <button onclick="eliminarCampanaAdmin({{ $c->id }}, '{{ addslashes($c->titulo ?? 'Campaña') }}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white font-bold text-[11px]">
+                                        <button type="button" onclick="eliminarCampanaAdmin({{ $c->id }}, '{{ addslashes($c->titulo ?? 'Campaña') }}', this)" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white font-bold text-[11px]">
                                             <i class="bi bi-trash3-fill"></i>
                                         </button>
                                     </td>
@@ -746,7 +927,7 @@
                             <h2 class="text-lg font-black text-white">Registro Maestro de Certificados con Código QR</h2>
                             <p class="text-xs text-slate-400">Historial auditado de diplomas emitidos en el sistema</p>
                         </div>
-                        <button onclick="abrirModalVerificadorQr()" class="px-4 py-2 rounded-xl bg-cyanNeon-500 text-slate-950 font-black text-xs">
+                        <button type="button" onclick="abrirModalVerificadorQr()" class="px-4 py-2 rounded-xl bg-cyanNeon-500 text-slate-950 font-black text-xs">
                             <i class="bi bi-qr-code-scan me-1"></i> Verificar Código QR
                         </button>
                     </div>
@@ -764,18 +945,18 @@
                             <tbody class="divide-y divide-slate-800/60">
                                 @forelse($certificadosEmitidos as $cert)
                                 <tr class="hover:bg-slate-800/30">
-                                    <td class="p-3 font-mono font-black text-emerald-400">{{ $cert->codigo_certificado ?? 'VM-' . $cert->id }}</td>
+                                    <td class="p-3 font-mono font-black text-emerald-500">{{ $cert->codigo_certificado ?? 'VM-' . $cert->id }}</td>
                                     <td class="p-3">
                                         <div class="font-bold text-white">{{ $cert->voluntario_nombre ?? 'Estudiante' }}</div>
                                         <div class="text-[11px] text-slate-400">DNI: {{ $cert->voluntario_dni ?? '---' }}</div>
                                     </td>
                                     <td class="p-3">
                                         <div class="font-semibold text-slate-200">{{ $cert->proyecto ?? 'Campaña' }}</div>
-                                        <div class="text-[11px] text-amberGlow-400">{{ $cert->organizacion ?? 'ONG Aliada' }}</div>
+                                        <div class="text-[11px] text-amberGlow-500">{{ $cert->organizacion ?? 'ONG Aliada' }}</div>
                                     </td>
-                                    <td class="p-3 font-black text-emerald-400">{{ ($cert->horas_validadas ?? 0) ?: ($cert->horas ?? 0) }} hrs</td>
+                                    <td class="p-3 font-black text-emerald-500">{{ ($cert->horas_validadas ?? 0) ?: ($cert->horas ?? 0) }} hrs</td>
                                     <td class="p-3 text-right">
-                                        <a href="{{ route('certificado.ver', ['id' => $cert->id]) }}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold text-[11px] hover:bg-emerald-500 hover:text-slate-950">
+                                        <a href="{{ route('certificado.ver', ['id' => $cert->id]) }}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-500 border border-emerald-500/40 font-bold text-[11px] hover:bg-emerald-500 hover:text-slate-950">
                                             <i class="bi bi-patch-check-fill me-1"></i> Abrir Diploma
                                         </a>
                                     </td>
@@ -810,9 +991,9 @@
                                 @forelse($auditoriaLogs as $log)
                                 <tr class="hover:bg-slate-800/30">
                                     <td class="p-3 font-mono text-[11px] text-slate-400">{{ $log->created_at }}</td>
-                                    <td class="p-3"><span class="px-2.5 py-1 rounded-lg bg-brand-500/15 text-brand-300 font-bold text-[10px]">{{ $log->modulo }}</span></td>
+                                    <td class="p-3"><span class="px-2.5 py-1 rounded-lg bg-brand-500/15 text-brand-500 font-bold text-[10px]">{{ $log->modulo }}</span></td>
                                     <td class="p-3 text-white font-medium">{{ $log->detalle }}</td>
-                                    <td class="p-3 text-emerald-400 font-bold text-[11px]">{{ $log->admin_nombre }}</td>
+                                    <td class="p-3 text-emerald-500 font-bold text-[11px]">{{ $log->admin_nombre }}</td>
                                 </tr>
                                 @empty
                                 <tr><td colspan="4" class="p-6 text-center text-slate-500">Aún no se registran eventos en la bitácora.</td></tr>
@@ -828,14 +1009,14 @@
 </div>
 
 <!-- ========================================================================= -->
-<!-- VOLUNTBOT ADMIN EXCLUSIVO CON LOGO OFICIAL DEL CHATBOX                    -->
+<!-- VOLUNTBOT ADMIN EXCLUSIVO                                                 -->
 <!-- ========================================================================= -->
 <div id="admin-copiloto-widget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
     <div id="admin-copiloto-panel" class="hidden mb-3 w-[350px] sm:w-[400px] rounded-3xl bg-slate-900/95 backdrop-blur-xl border border-purple-500/45 shadow-2xl overflow-hidden anim-entrada">
         <div class="p-4 bg-gradient-to-r from-slate-950 via-purple-950/50 to-slate-950 border-b border-slate-800 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-500/25 to-cyanNeon-400/25 border border-purple-400/50 p-1 flex items-center justify-center shadow-lg shrink-0">
-                    <img src="{{ $botAdminLogo }}" alt="VoluntBot Admin" class="w-full h-full object-contain drop-shadow-[0_0_8px_rgba(168,85,247,0.6)]">
+                    <img src="{{ $botAdminLogo }}" alt="VoluntBot Admin" class="w-full h-full object-contain">
                 </div>
                 <div>
                     <h4 class="text-xs font-black text-white">VoluntBot Admin</h4>
@@ -844,7 +1025,7 @@
                     </span>
                 </div>
             </div>
-            <button onclick="toggleCopilotoAdmin()" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs">
+            <button type="button" onclick="toggleCopilotoAdmin()" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs">
                 <i class="bi bi-x-lg"></i>
             </button>
         </div>
@@ -866,7 +1047,7 @@
 
         <div id="admin-copiloto-mensajes" class="p-4 space-y-3 h-64 overflow-y-auto text-xs">
             <div class="p-3 rounded-2xl rounded-tl-sm bg-slate-800/90 border border-slate-700 text-slate-200 leading-relaxed">
-                Hola, Coordinador. Soy <strong class="text-purple-300">VoluntBot Admin</strong>. Tengo acceso en tiempo real al padrón de estudiantes, ONGs RUC, certificados QR y chats pendientes. ¿Qué deseas analizar?
+                Hola, Coordinador. Soy <strong class="text-purple-400">VoluntBot Admin</strong>. Tengo acceso en tiempo real al padrón de estudiantes, ONGs RUC, certificados QR y chats pendientes. ¿Qué deseas consultar?
             </div>
         </div>
 
@@ -878,9 +1059,9 @@
         </form>
     </div>
 
-    <button onclick="toggleCopilotoAdmin()" class="ai-orb-btn group pl-2.5 pr-4 py-2 rounded-full bg-gradient-to-r from-slate-950 via-purple-950/80 to-slate-950 border-2 border-purple-400/65 text-white font-black text-xs flex items-center gap-2.5 hover:scale-105 transition-transform">
+    <button type="button" onclick="toggleCopilotoAdmin()" class="ai-orb-btn group pl-2.5 pr-4 py-2 rounded-full bg-gradient-to-r from-slate-950 via-purple-950/80 to-slate-950 border-2 border-purple-400/65 text-white font-black text-xs flex items-center gap-2.5 hover:scale-105 transition-transform">
         <span class="relative flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-purple-500/25 to-cyanNeon-400/25 border border-purple-400/50 p-1">
-            <img src="{{ $botAdminLogo }}" alt="VoluntBot Admin" class="w-full h-full object-contain group-hover:rotate-12 transition-transform duration-300 drop-shadow-[0_0_8px_rgba(168,85,247,0.65)]">
+            <img src="{{ $botAdminLogo }}" alt="VoluntBot Admin" class="w-full h-full object-contain group-hover:rotate-12 transition-transform duration-300">
             <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950 animate-pulse"></span>
         </span>
         <div class="text-left">
@@ -908,6 +1089,45 @@
     let filtroEstadoAlumnoActual = 'todos';
     let chatKeyActivo = null;
 
+    function renderAvatarHtml(fotoUrl, iniciales, sizeClass = 'w-12 h-12', colorClass = 'bg-emerald-500/20 text-emerald-500 border-emerald-500/40') {
+        if (fotoUrl) {
+            return `<img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(iniciales)}" class="${sizeClass} rounded-full object-cover border-2 border-emerald-500/50 shrink-0 shadow">`;
+        }
+        return `<div class="${sizeClass} rounded-full ${colorClass} border font-black text-sm flex items-center justify-center shrink-0">${escapeHtml(iniciales || 'VM')}</div>`;
+    }
+
+    function alternarTemaAdminSync() {
+        if (typeof alternarTemaVisual === 'function') {
+            alternarTemaVisual();
+        } else {
+            document.getElementById('html-root')?.classList.toggle('dark');
+        }
+        actualizarIconoTemaAdmin();
+    }
+
+    function actualizarIconoTemaAdmin() {
+        const esOscuro = document.getElementById('html-root')?.classList.contains('dark');
+        const icon = document.getElementById('admin-theme-icon');
+        if (icon) {
+            icon.className = esOscuro
+                ? 'bi bi-sun-fill text-sm text-amberGlow-400'
+                : 'bi bi-moon-stars-fill text-sm text-indigo-600';
+        }
+    }
+
+    function toggleNotifAdminDropdown() {
+        document.getElementById('admin-notif-dropdown')?.classList.toggle('hidden');
+    }
+
+    function marcarLeidasAdmin() {
+        fetch("{{ route('notificaciones.leidas') }}", {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+        }).then(() => {
+            if (typeof sincronizarNotificacionesEnVivo === 'function') sincronizarNotificacionesEnVivo();
+        });
+    }
+
     function navegarSeccionAdmin(seccion, btnElement = null) {
         document.querySelectorAll('.admin-section').forEach(sec => sec.classList.add('hidden'));
         const target = document.getElementById(`sec-admin-${seccion}`);
@@ -927,9 +1147,7 @@
         panel.classList.toggle('hidden');
         if (!panel.classList.contains('hidden')) {
             document.getElementById('admin-copiloto-input').focus();
-            if (preguntaAuto) {
-                enviarPreguntaCopilotoAdmin(preguntaAuto);
-            }
+            if (preguntaAuto) enviarPreguntaCopilotoAdmin(preguntaAuto);
         }
     }
 
@@ -956,13 +1174,36 @@
         const typingId = 'typing-' + Date.now();
         box.innerHTML += `
             <div id="${typingId}" class="flex justify-start">
-                <div class="px-3.5 py-2.5 rounded-2xl bg-slate-800/80 text-purple-300 font-mono text-[11px] animate-pulse">
-                    Analizando base de datos Cusco...
+                <div class="px-3.5 py-2.5 rounded-2xl bg-slate-800/80 text-purple-400 font-mono text-[11px] animate-pulse">
+                    Analizando métricas Cusco...
                 </div>
             </div>
         `;
         box.scrollTop = box.scrollHeight;
         btn.disabled = true;
+
+        const aptosNombres = (alumnosDataGlobal || [])
+            .filter(a => Number(a.horas_certificadas || 0) >= 100)
+            .map(a => `${a.name} (${a.horas_certificadas}h)`);
+
+        const ongsNombres = (ongsDataGlobal || [])
+            .slice(0, 6)
+            .map(o => `${o.name} (RUC: ${o.ruc || 'Verificado'})`);
+
+        const metricasPanel = {
+            total_alumnos: {{ $voluntarios->count() }},
+            aptos_100: {{ $aptos100Count }},
+            aptos_lista: aptosNombres,
+            total_ongs: {{ $expedienteOngs->count() }},
+            ongs_aprobadas: {{ $ongsAprobadasCount }},
+            ongs_lista: ongsNombres,
+            total_campanas: {{ $convocatorias->count() }},
+            distritos_count: {{ $porDistrito->count() }},
+            total_horas: {{ $totalHorasSistema }},
+            total_certificados: {{ $certificadosEmitidos->count() }},
+            soporte_pendiente: {{ $consultasPendientesCount }},
+            total_hilos_chat: {{ $conversacionesAgrupadas->count() }}
+        };
 
         try {
             const res = await fetch("{{ route('ia.admin-copiloto') }}", {
@@ -972,13 +1213,18 @@
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
-                body: JSON.stringify({ pregunta })
+                body: JSON.stringify({
+                    pregunta: pregunta,
+                    mensaje: pregunta,
+                    idioma: window.obtenerIdiomaActual ? window.obtenerIdiomaActual() : 'es',
+                    metricas: metricasPanel
+                })
             });
             const data = await res.json();
             document.getElementById(typingId)?.remove();
 
             const htmlFormateado = escapeHtml(data.respuesta || 'Sin respuesta.')
-                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-emerald-300">$1</strong>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-emerald-500">$1</strong>')
                 .replace(/\n/g, '<br>');
 
             box.innerHTML += `
@@ -1006,9 +1252,9 @@
             title: 'Búsqueda Rápida Institucional',
             html: `
                 <div class="text-left space-y-3 pt-2">
-                    <input type="text" id="global-search-input" placeholder="Escribe nombre de estudiante, DNI, ONG o RUC..." class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-cyanNeon-500/40 text-white text-xs focus:outline-none">
+                    <input type="text" id="global-search-input" placeholder="Escribe nombre de estudiante, DNI, ONG o RUC..." class="swal2-input !m-0 !w-full !text-xs">
                     <div id="global-search-results" class="space-y-2 max-h-60 overflow-y-auto text-xs">
-                        <p class="text-slate-500 text-center py-4">Escribe al menos 2 letras para buscar en todo el sistema...</p>
+                        <p class="opacity-60 text-center py-4">Escribe al menos 2 letras para buscar en todo el sistema...</p>
                     </div>
                 </div>
             `,
@@ -1019,7 +1265,7 @@
                 inp.addEventListener('input', () => {
                     const q = inp.value.toLowerCase().trim();
                     if (q.length < 2) {
-                        resBox.innerHTML = '<p class="text-slate-500 text-center py-4">Escribe al menos 2 letras...</p>';
+                        resBox.innerHTML = '<p class="opacity-60 text-center py-4">Escribe al menos 2 letras...</p>';
                         return;
                     }
                     const matchAl = alumnosDataGlobal.filter(a => ((a.name || '') + ' ' + (a.dni || '') + ' ' + (a.carrera || '')).toLowerCase().includes(q)).slice(0, 4);
@@ -1027,24 +1273,22 @@
 
                     let html = '';
                     matchAl.forEach(a => {
-                        html += `<div onclick='Swal.close(); abrirExpedienteAlumno(${JSON.stringify(a).replace(/'/g, "&#39;")})' class="cursor-pointer p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex justify-between items-center">
-                            <div><strong class="text-white block">${escapeHtml(a.name)}</strong><span class="text-[10px] text-slate-400">Estudiante • DNI ${a.dni || '---'}</span></div>
-                            <span class="text-emerald-400 font-black">${a.horas_certificadas}h</span>
+                        html += `<div onclick='Swal.close(); abrirExpedienteAlumno(${JSON.stringify(a).replace(/'/g, "&#39;")})' class="cursor-pointer p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-emerald-500 flex justify-between items-center">
+                            <div><strong class="block">${escapeHtml(a.name)}</strong><span class="text-[10px] opacity-70">Estudiante • DNI ${a.dni || '---'} • ${a.proyectos_count || 0} campañas</span></div>
+                            <span class="text-emerald-500 font-black">${a.horas_certificadas}h</span>
                         </div>`;
                     });
                     matchOng.forEach(o => {
-                        html += `<div onclick='Swal.close(); abrirExpedienteOng(${JSON.stringify(o).replace(/'/g, "&#39;")})' class="cursor-pointer p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 flex justify-between items-center">
-                            <div><strong class="text-amberGlow-300 block">${escapeHtml(o.name)}</strong><span class="text-[10px] text-slate-400">ONG • RUC ${o.ruc || '---'}</span></div>
-                            <span class="text-cyanNeon-400 font-bold">Ficha →</span>
+                        html += `<div onclick='Swal.close(); abrirExpedienteOng(${JSON.stringify(o).replace(/'/g, "&#39;")})' class="cursor-pointer p-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-amber-500 flex justify-between items-center">
+                            <div><strong class="text-amber-500 block">${escapeHtml(o.name)}</strong><span class="text-[10px] opacity-70">ONG • RUC ${o.ruc || '---'} • ${o.total_campanas || 0} campañas</span></div>
+                            <span class="text-cyan-500 font-bold">Ficha →</span>
                         </div>`;
                     });
-                    resBox.innerHTML = html || '<p class="text-slate-500 text-center py-4">No se encontraron coincidencias.</p>';
+                    resBox.innerHTML = html || '<p class="opacity-60 text-center py-4">No se encontraron coincidencias.</p>';
                 });
             },
             showConfirmButton: false,
-            showCloseButton: true,
-            background: '#0f172a',
-            color: '#fff'
+            showCloseButton: true
         });
     }
 
@@ -1082,7 +1326,12 @@
         const btnActivo = Array.from(document.querySelectorAll('.chat-thread-btn')).find(b => b.getAttribute('onclick')?.includes(key));
         if (btnActivo) btnActivo.classList.add('bg-slate-900', 'border-l-4', 'border-brand-400');
 
-        document.getElementById('chat-active-avatar').textContent = hilo.iniciales;
+        const avatarEl = document.getElementById('chat-active-avatar');
+        if (hilo.foto_url) {
+            avatarEl.innerHTML = `<img src="${escapeHtml(hilo.foto_url)}" alt="${escapeHtml(hilo.nombre)}" class="w-full h-full object-cover">`;
+        } else {
+            avatarEl.textContent = hilo.iniciales;
+        }
         document.getElementById('chat-active-nombre').textContent = hilo.nombre;
         document.getElementById('chat-active-meta').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${hilo.correo}`;
         document.getElementById('chat-active-rol').textContent = hilo.rol;
@@ -1114,6 +1363,7 @@
                 body: JSON.stringify({
                     nombre: hilo.nombre,
                     rol: hilo.rol,
+                    idioma: window.obtenerIdiomaActual ? window.obtenerIdiomaActual() : 'es',
                     mensaje: ultimoUsuario ? ultimoUsuario.texto : ''
                 })
             });
@@ -1150,7 +1400,7 @@
                 <div class="flex flex-col items-start space-y-1">
                     <span class="text-[10px] font-mono text-slate-400">${escapeHtml(m.nombre)} • ${m.hora}</span>
                     <div class="max-w-md px-4 py-3 rounded-2xl rounded-tl-sm bg-slate-800/90 border border-slate-700 text-slate-100 text-xs space-y-1">
-                        ${m.asunto ? `<span class="text-[10px] font-bold text-cyanNeon-400 block">${escapeHtml(m.asunto)}</span>` : ''}
+                        ${m.asunto ? `<span class="text-[10px] font-bold text-cyanNeon-500 block">${escapeHtml(m.asunto)}</span>` : ''}
                         <p class="leading-relaxed">${escapeHtml(m.texto)}</p>
                     </div>
                 </div>
@@ -1164,7 +1414,7 @@
         const key = correo.toLowerCase().trim();
         if (!hilosChatData[key]) {
             const iniciales = nombre.split(' ').slice(0, 2).map(p => p[0] || '').join('').toUpperCase() || 'US';
-            hilosChatData[key] = { key, nombre, correo, rol, iniciales, pendientes: 0, mensajes: [] };
+            hilosChatData[key] = { key, nombre, correo, rol, iniciales, foto_url: null, pendientes: 0, mensajes: [] };
 
             const lista = document.getElementById('lista-conversaciones-chat');
             const vacia = document.getElementById('chat-lista-vacia');
@@ -1176,7 +1426,7 @@
             btn.setAttribute('onclick', `seleccionarHiloChat('${key}')`);
             btn.innerHTML = `
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-full bg-cyanNeon-500/20 text-cyanNeon-300 border border-cyanNeon-500/40 font-black text-xs flex items-center justify-center shrink-0">${iniciales}</div>
+                    <div class="w-10 h-10 rounded-full bg-cyanNeon-500/20 text-cyanNeon-500 border border-cyanNeon-500/40 font-black text-xs flex items-center justify-center shrink-0">${iniciales}</div>
                     <div class="min-w-0">
                         <strong class="text-xs text-white truncate block">${escapeHtml(nombre)}</strong>
                         <p class="text-[11px] text-slate-400 truncate mt-0.5">Nueva conversación directa</p>
@@ -1248,6 +1498,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        actualizarIconoTemaAdmin();
+
         const primeraKey = Object.keys(hilosChatData)[0];
         if (primeraKey) seleccionarHiloChat(primeraKey);
 
@@ -1274,19 +1526,16 @@
                     label: 'Campañas',
                     data: distritosData.length ? distritosData : [0],
                     backgroundColor: ['#22d3ee', '#10b981', '#a855f7', '#f59e0b', '#38bdf8', '#f43f5e'],
-                    borderRadius: 12,
-                    hoverBorderWidth: 2,
-                    hoverBorderColor: '#ffffff'
+                    borderRadius: 12
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                animation: { duration: 1200, easing: 'easeOutQuart' },
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-                    y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: '#1e293b' } }
+                    x: { ticks: { color: '#64748b', font: { size: 11 } }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { color: '#64748b', stepSize: 1 }, grid: { color: 'rgba(148, 163, 184, 0.15)' } }
                 }
             }
         });
@@ -1301,16 +1550,13 @@
                 datasets: [{
                     data: catData.length ? catData : [1],
                     backgroundColor: ['#10b981', '#06b6d4', '#a855f7', '#f59e0b', '#ec4899', '#3b82f6'],
-                    borderColor: '#0f172a',
-                    borderWidth: 3,
-                    hoverOffset: 8
+                    borderWidth: 2
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                animation: { animateRotate: true, animateScale: true, duration: 1200 },
-                plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', font: { size: 11 } } } }
+                plugins: { legend: { position: 'right', labels: { color: '#64748b', font: { size: 11 } } } }
             }
         });
 
@@ -1321,122 +1567,216 @@
                 datasets: [{
                     data: [{{ $aptos100Count }}, {{ $enProgresoCount }}, {{ max(1, $nuevosSinHorasCount) }}],
                     backgroundColor: ['#10b981', '#22d3ee', '#f59e0b'],
-                    borderColor: '#0f172a',
-                    borderWidth: 3,
-                    cutout: '72%',
-                    hoverOffset: 6
+                    borderWidth: 2,
+                    cutout: '72%'
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                animation: { animateRotate: true, duration: 1100 },
                 plugins: { legend: { display: false } }
             }
         });
     });
 
+    // =========================================================================
+    // EXPEDIENTE 360° DE ESTUDIANTE (CON FOTO + CONTEO EXACTO DE CAMPAÑAS)
+    // =========================================================================
     function abrirExpedienteAlumno(al) {
         const proyectos = Array.isArray(al.historial_proyectos) ? al.historial_proyectos : [];
+        const totalInscritas = Number(al.proyectos_count ?? proyectos.length);
+        const completadas = Number(al.campanas_completadas ?? proyectos.filter(p => p.estado === 'Completada').length);
+        const aprobadas = Number(al.campanas_aprobadas ?? proyectos.filter(p => p.estado === 'Aprobada').length);
+        const enRevision = Number(al.campanas_revision ?? proyectos.filter(p => p.estado === 'En revisión').length);
+
+        const avatarHtml = renderAvatarHtml(al.foto_url, al.iniciales, 'w-14 h-14', 'bg-emerald-500/20 text-emerald-500 border-emerald-500/40');
+
         const filasProyectos = proyectos.length
             ? proyectos.map(p => `
-                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div class="p-3 rounded-xl border border-slate-300 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                     <div class="text-left">
-                        <span class="font-bold text-white block">${p.proyecto || 'Campaña'}</span>
-                        <span class="text-[11px] text-slate-400">${p.organizacion || 'ONG Aliada'} • Estado: <strong class="text-cyanNeon-400">${p.estado}</strong></span>
+                        <span class="font-bold block">${escapeHtml(p.proyecto || 'Campaña')}</span>
+                        <span class="text-[11px] opacity-75">${escapeHtml(p.organizacion || 'ONG Aliada')} • Estado: <strong class="text-cyan-500">${escapeHtml(p.estado)}</strong></span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-black">${(p.horas_validadas || p.horas || 0)} hrs</span>
-                        ${p.estado === 'Completada' ? `<a href="/certificado/${p.id}" target="_blank" class="px-2.5 py-1 rounded-lg bg-brand-500 text-slate-950 font-black text-[10px]">QR</a>` : ''}
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 font-black">${(p.horas_validadas || p.horas || 0)} hrs</span>
+                        ${p.estado === 'Completada' ? `<a href="/certificado/${p.id}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px]">QR</a>` : ''}
                     </div>
                 </div>
             `).join('')
-            : '<p class="text-xs text-slate-500 py-3 text-center">Este estudiante aún no tiene postulaciones registradas.</p>';
+            : '<p class="text-xs opacity-60 py-3 text-center">Este estudiante aún no se ha inscrito en ninguna campaña.</p>';
 
         Swal.fire({
-            width: '720px',
-            title: `Expediente 360° • ${al.name || 'Estudiante'}`,
+            width: '740px',
+            title: '',
             html: `
-                <div class="text-left space-y-4 pt-2">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs">
-                        <div><span class="text-slate-500 block text-[10px] uppercase font-bold">DNI / Documento</span><strong class="text-cyanNeon-400 font-mono text-sm">${al.dni || 'Sin DNI'}</strong></div>
-                        <div><span class="text-slate-500 block text-[10px] uppercase font-bold">Carrera</span><strong class="text-white">${al.carrera || 'Estudiante UC'}</strong></div>
-                        <div><span class="text-slate-500 block text-[10px] uppercase font-bold">Correo Institucional</span><strong class="text-slate-200 break-all">${al.email || ''}</strong></div>
-                        <div><span class="text-slate-500 block text-[10px] uppercase font-bold">Teléfono</span><strong class="text-slate-200">${al.telefono || 'No registrado'}</strong></div>
-                        <div><span class="text-slate-500 block text-[10px] uppercase font-bold">Distrito Cusco</span><strong class="text-slate-200">${al.distrito || 'Cusco'}</strong></div>
-                        <div><span class="text-slate-500 block text-[10px] uppercase font-bold">Registro</span><strong class="text-slate-200">${(al.created_at || '').toString().slice(0,10) || '2026'}</strong></div>
+                <div class="text-left space-y-4">
+                    <div class="flex items-center gap-3.5 pb-3 border-b border-slate-300 dark:border-slate-700">
+                        ${avatarHtml}
+                        <div>
+                            <span class="text-[10px] font-black uppercase tracking-wider text-emerald-500 block">Expediente 360° de Estudiante</span>
+                            <h3 class="text-lg font-black leading-tight">${escapeHtml(al.name || 'Estudiante')}</h3>
+                            <p class="text-xs opacity-75">${escapeHtml(al.carrera || 'Estudiante UC')} • ${escapeHtml(al.email || '')}</p>
+                        </div>
                     </div>
 
-                    <div class="p-4 rounded-2xl bg-slate-950 border border-emerald-500/30 space-y-2">
-                        <div class="flex justify-between text-xs font-black">
-                            <span class="text-white">Progreso Meta 100 Horas Proyección Social</span>
-                            <span class="text-emerald-400">${al.horas_certificadas || 0} / 100 hrs (${al.porcentaje_meta || 0}%)</span>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                        <div class="p-3 rounded-2xl border border-cyan-500/40 bg-cyan-500/10">
+                            <span class="text-2xl font-black text-cyan-500 block">${totalInscritas}</span>
+                            <span class="text-[10px] font-bold uppercase opacity-80">Campañas Inscritas</span>
                         </div>
-                        <div class="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-brand-500 to-emerald-400" style="width: ${al.porcentaje_meta || 0}%"></div>
+                        <div class="p-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10">
+                            <span class="text-2xl font-black text-emerald-500 block">${completadas}</span>
+                            <span class="text-[10px] font-bold uppercase opacity-80">Completadas</span>
+                        </div>
+                        <div class="p-3 rounded-2xl border border-purple-500/40 bg-purple-500/10">
+                            <span class="text-2xl font-black text-purple-400 block">${aprobadas}</span>
+                            <span class="text-[10px] font-bold uppercase opacity-80">En Curso</span>
+                        </div>
+                        <div class="p-3 rounded-2xl border border-amber-500/40 bg-amber-500/10">
+                            <span class="text-2xl font-black text-amber-500 block">${enRevision}</span>
+                            <span class="text-[10px] font-bold uppercase opacity-80">En Revisión</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl border border-slate-300 dark:border-slate-700 text-xs">
+                        <div><span class="opacity-60 block text-[10px] uppercase font-bold">DNI / Documento</span><strong class="text-cyan-500 font-mono text-sm">${escapeHtml(al.dni || 'Sin DNI')}</strong></div>
+                        <div><span class="opacity-60 block text-[10px] uppercase font-bold">Teléfono</span><strong>${escapeHtml(al.telefono || 'No registrado')}</strong></div>
+                        <div><span class="opacity-60 block text-[10px] uppercase font-bold">Distrito Cusco</span><strong>${escapeHtml(al.distrito || 'Cusco')}</strong></div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl border border-emerald-500/40 space-y-2">
+                        <div class="flex justify-between text-xs font-black">
+                            <span>Progreso Meta 100 Horas Proyección Social</span>
+                            <span class="text-emerald-500">${al.horas_certificadas || 0} / 100 hrs (${al.porcentaje_meta || 0}%)</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400" style="width: ${al.porcentaje_meta || 0}%"></div>
                         </div>
                     </div>
 
                     <div class="space-y-2">
-                        <span class="text-[11px] font-black uppercase text-slate-400 block">Historial de Proyectos y Certificados (${proyectos.length})</span>
+                        <span class="text-[11px] font-black uppercase opacity-75 block">Detalle de Campañas Inscritas (${totalInscritas})</span>
                         <div class="space-y-2 max-h-48 overflow-y-auto pr-1">${filasProyectos}</div>
                     </div>
 
-                    <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-800">
-                        <button onclick="Swal.close(); abrirModalConvalidar(${al.id}, '${(al.name || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">+ Otorgar Horas</button>
-                        <button onclick="Swal.close(); resetPasswordUsuario(${al.id}, '${(al.name || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-amberGlow-500/20 text-amberGlow-300 border border-amberGlow-500/40 font-bold text-xs">🔑 Clave Temporal</button>
-                        <button onclick="Swal.close(); eliminarUsuarioAdmin(${al.id}, '${(al.name || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/40 font-bold text-xs">🗑️ Eliminar</button>
+                    <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-300 dark:border-slate-700">
+                        <button type="button" onclick="Swal.close(); abrirModalConvalidar(${al.id}, '${(al.name || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">+ Otorgar Horas</button>
+                        <button type="button" onclick="Swal.close(); resetPasswordUsuario(${al.id}, '${(al.name || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 text-amber-500 border border-amber-500/40 font-bold text-xs">🔑 Clave Temporal</button>
+                        <button type="button" onclick="Swal.close(); eliminarUsuarioAdmin(${al.id}, '${(al.name || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-500 border border-rose-500/40 font-bold text-xs">🗑️ Eliminar</button>
                     </div>
                 </div>
             `,
             showConfirmButton: false,
-            showCloseButton: true,
-            background: '#0f172a',
-            color: '#fff'
+            showCloseButton: true
         });
+    }
+
+    // =========================================================================
+    // EXPEDIENTE 360° DE ONG (CON FOTO + CAMPAÑAS DESPLEGABLES CON SUS INSCRITOS)
+    // =========================================================================
+    function toggleInscritosCampanaOng(idx) {
+        const panel = document.getElementById(`ong-camp-inscritos-${idx}`);
+        const icon = document.getElementById(`ong-camp-icon-${idx}`);
+        if (!panel) return;
+        panel.classList.toggle('hidden');
+        if (icon) icon.classList.toggle('rotate-180');
     }
 
     function abrirExpedienteOng(ong) {
         const campanas = Array.isArray(ong.campanas_lista) ? ong.campanas_lista : [];
+        const avatarHtml = renderAvatarHtml(ong.foto_url, ong.iniciales, 'w-14 h-14', 'bg-amber-500/20 text-amber-500 border-amber-500/40');
+
         const filasCampanas = campanas.length
-            ? campanas.map(c => `
-                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
-                    <div>
-                        <span class="font-bold text-white block">${c.titulo}</span>
-                        <span class="text-[11px] text-slate-400">${c.distrito || 'Cusco'} • ${c.horas} hrs • ${c.cupos} cupos</span>
+            ? campanas.map((c, idx) => {
+                const inscritos = Array.isArray(c.inscritos) ? c.inscritos : [];
+                const listaInscritosHtml = inscritos.length
+                    ? inscritos.map(ins => `
+                        <div class="p-2.5 rounded-xl border border-slate-300/70 dark:border-slate-700/80 flex items-center justify-between gap-2 text-[11px]">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                ${renderAvatarHtml(ins.voluntario_foto, ins.voluntario_iniciales, 'w-8 h-8', 'bg-cyan-500/20 text-cyan-500 border-cyan-500/40')}
+                                <div class="min-w-0 text-left">
+                                    <strong class="block truncate">${escapeHtml(ins.voluntario_nombre || 'Estudiante')}</strong>
+                                    <span class="text-[10px] opacity-75 block truncate">DNI: ${escapeHtml(ins.voluntario_dni || '---')} • ${escapeHtml(ins.voluntario_carrera || 'Estudiante UC')}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ins.estado === 'Completada' ? 'bg-emerald-500/20 text-emerald-500' : (ins.estado === 'Aprobada' ? 'bg-cyan-500/20 text-cyan-500' : 'bg-amber-500/20 text-amber-500')}">
+                                    ${escapeHtml(ins.estado || 'Inscrito')}
+                                </span>
+                                <span class="font-mono font-bold text-emerald-500">${(ins.horas_validadas || ins.horas || 0)}h</span>
+                            </div>
+                        </div>
+                    `).join('')
+                    : '<p class="text-[11px] opacity-60 text-center py-2">Aún no hay voluntarios inscritos en esta campaña.</p>';
+
+                return `
+                    <div class="rounded-2xl border border-slate-300 dark:border-slate-700 overflow-hidden">
+                        <button type="button" onclick="toggleInscritosCampanaOng(${idx})" class="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-500/10 transition-colors">
+                            <div class="min-w-0">
+                                <span class="font-bold text-xs block truncate">${escapeHtml(c.titulo)}</span>
+                                <span class="text-[11px] opacity-75 block">${escapeHtml(c.distrito || 'Cusco')} • ${c.horas || 0} hrs • ${c.cupos || 0} cupos</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-cyan-500/15 text-cyan-500">
+                                    <i class="bi bi-people-fill me-1"></i>${inscritos.length} inscritos
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">${escapeHtml(c.estado || 'Activa')}</span>
+                                <i id="ong-camp-icon-${idx}" class="bi bi-chevron-down text-xs transition-transform duration-200 ${idx === 0 ? 'rotate-180' : ''}"></i>
+                            </div>
+                        </button>
+                        <div id="ong-camp-inscritos-${idx}" class="${idx === 0 ? '' : 'hidden'} p-3 pt-2 border-t border-slate-300/60 dark:border-slate-700/60 space-y-2 max-h-48 overflow-y-auto">
+                            <span class="text-[10px] font-black uppercase tracking-wider opacity-70 block">Voluntarios dentro de esta campaña (${inscritos.length}):</span>
+                            ${listaInscritosHtml}
+                        </div>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400">${c.estado || 'Activa'}</span>
-                </div>
-            `).join('')
-            : '<p class="text-xs text-slate-500 py-3 text-center">Esta ONG aún no ha publicado convocatorias.</p>';
+                `;
+            }).join('')
+            : '<p class="text-xs opacity-60 py-3 text-center">Esta ONG aún no ha publicado convocatorias.</p>';
 
         Swal.fire({
-            width: '700px',
-            title: `Expediente Institucional • ${ong.name || 'ONG'}`,
+            width: '760px',
+            title: '',
             html: `
-                <div class="text-left space-y-4 pt-2">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs">
-                        <div><span class="text-slate-500 block text-[10px] uppercase font-bold">RUC SUNAT</span><strong class="text-amberGlow-400 font-mono text-sm">${ong.ruc || 'Sin RUC'}</strong></div>
-                        <div><span class="text-slate-500 block text-[10px] uppercase font-bold">Sede Cusco</span><strong class="text-white">${ong.distrito || 'Cusco'}</strong></div>
-                        <div><span class="text-slate-500 block text-[10px] uppercase font-bold">Correo</span><strong class="text-cyanNeon-400 break-all">${ong.email || ''}</strong></div>
+                <div class="text-left space-y-4">
+                    <div class="flex items-center gap-3.5 pb-3 border-b border-slate-300 dark:border-slate-700">
+                        ${avatarHtml}
+                        <div>
+                            <span class="text-[10px] font-black uppercase tracking-wider text-amber-500 block">Expediente Institucional de ONG</span>
+                            <h3 class="text-lg font-black leading-tight">${escapeHtml(ong.name || 'ONG')}</h3>
+                            <p class="text-xs opacity-75">RUC: <strong class="font-mono text-amber-500">${escapeHtml(ong.ruc || 'Sin RUC')}</strong> • ${escapeHtml(ong.distrito || 'Cusco')}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="p-3 rounded-2xl border border-amber-500/40 bg-amber-500/10">
+                            <span class="text-2xl font-black text-amber-500 block">${campanas.length}</span>
+                            <span class="text-[10px] font-bold uppercase opacity-80">Campañas</span>
+                        </div>
+                        <div class="p-3 rounded-2xl border border-cyan-500/40 bg-cyan-500/10">
+                            <span class="text-2xl font-black text-cyan-500 block">${ong.total_voluntarios_inscritos || 0}</span>
+                            <span class="text-[10px] font-bold uppercase opacity-80">Voluntarios Inscritos</span>
+                        </div>
+                        <div class="p-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10">
+                            <span class="text-2xl font-black text-emerald-500 block">${ong.horas_emitidas || 0}h</span>
+                            <span class="text-[10px] font-bold uppercase opacity-80">Horas Emitidas</span>
+                        </div>
                     </div>
 
                     <div class="space-y-2">
-                        <span class="text-[11px] font-black uppercase text-slate-400 block">Convocatorias Publicadas (${campanas.length})</span>
-                        <div class="space-y-2 max-h-44 overflow-y-auto">${filasCampanas}</div>
+                        <span class="text-[11px] font-black uppercase opacity-75 block">Campañas Publicadas y Voluntarios Inscritos (Haz clic en una campaña para ver sus inscritos)</span>
+                        <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">${filasCampanas}</div>
                     </div>
 
-                    <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-800">
-                        <button onclick="Swal.close(); toggleEstadoOng(${ong.id})" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">Cambiar Estado Verificación</button>
-                        <button onclick="Swal.close(); resetPasswordUsuario(${ong.id}, '${(ong.name || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-amberGlow-500/20 text-amberGlow-300 font-bold text-xs">🔑 Clave Temporal</button>
-                        <button onclick="Swal.close(); eliminarUsuarioAdmin(${ong.id}, '${(ong.name || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-400 font-bold text-xs">🗑️ Eliminar</button>
+                    <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-300 dark:border-slate-700">
+                        <button type="button" onclick="Swal.close(); toggleEstadoOng(${ong.id})" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">Cambiar Estado Verificación</button>
+                        <button type="button" onclick="Swal.close(); resetPasswordUsuario(${ong.id}, '${(ong.name || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 text-amber-500 font-bold text-xs">🔑 Clave Temporal</button>
+                        <button type="button" onclick="Swal.close(); eliminarUsuarioAdmin(${ong.id}, '${(ong.name || '').replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-500 font-bold text-xs">🗑️ Eliminar</button>
                     </div>
                 </div>
             `,
             showConfirmButton: false,
-            showCloseButton: true,
-            background: '#0f172a',
-            color: '#fff'
+            showCloseButton: true
         });
     }
 
@@ -1445,51 +1785,43 @@
             method: 'POST',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
         }).then(r => r.json()).then(data => {
-            Swal.fire({ title: 'Estado Actualizado', text: data.message, icon: 'success', timer: 1200, showConfirmButton: false, background: '#0f172a', color: '#fff' })
+            Swal.fire({ title: 'Estado Actualizado', text: data.message, icon: 'success', timer: 1200, showConfirmButton: false })
                 .then(() => window.location.reload());
         });
     }
 
-    function resetPasswordUsuario(id, nombre) {
-        Swal.fire({
+    async function resetPasswordUsuario(id, nombre) {
+        const confirmado = await window.vmConfirmar({
             title: `¿Generar nueva clave para ${nombre}?`,
-            text: 'Se generará una contraseña temporal encriptada con Bcrypt para entregársela al usuario.',
+            text: 'Se generará una contraseña temporal encriptada para entregársela al usuario.',
             icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#f59e0b',
             confirmButtonText: 'Generar Clave Temporal',
-            cancelButtonText: 'Cancelar',
-            background: '#0f172a',
-            color: '#fff'
-        }).then(res => {
-            if (res.isConfirmed) {
-                fetch(`/admin/usuario/${id}/reset-password`, {
-                    method: 'POST',
-                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
-                })
-                .then(r => r.json())
-                .then(data => {
-                    if (data.ok) {
-                        Swal.fire({
-                            title: 'Clave Temporal Generada',
-                            html: `
-                                <div class="text-left space-y-3 pt-2">
-                                    <p class="text-xs text-slate-300">Entrega estas credenciales a <strong>${data.usuario}</strong>:</p>
-                                    <div class="p-3.5 rounded-2xl bg-slate-950 border border-amberGlow-500/40 space-y-1.5 font-mono text-xs">
-                                        <div><span class="text-slate-400">Correo:</span> <span class="text-cyanNeon-400">${data.email}</span></div>
-                                        <div><span class="text-slate-400">Nueva Clave:</span> <span class="text-amberGlow-400 font-black text-sm">${data.clave_temporal}</span></div>
-                                    </div>
-                                </div>
-                            `,
-                            confirmButtonText: 'Copiar Clave y Cerrar',
-                            confirmButtonColor: '#10b981',
-                            background: '#0f172a',
-                            color: '#fff'
-                        }).then(() => { if (navigator.clipboard) navigator.clipboard.writeText(data.clave_temporal); });
-                    }
-                });
-            }
+            confirmButtonColor: '#d97706'
         });
+        if (!confirmado) return;
+
+        const r = await fetch(`/admin/usuario/${id}/reset-password`, {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+        });
+        const data = await r.json();
+        if (data.ok) {
+            await Swal.fire({
+                title: 'Clave Temporal Generada',
+                html: `
+                    <div class="text-left space-y-3 pt-2">
+                        <p class="text-xs">Entrega estas credenciales a <strong>${data.usuario}</strong>:</p>
+                        <div class="p-3.5 rounded-2xl border border-amber-500/40 space-y-1.5 font-mono text-xs">
+                            <div><span class="opacity-70">Correo:</span> <span class="text-cyan-500">${data.email}</span></div>
+                            <div><span class="opacity-70">Nueva Clave:</span> <span class="text-amber-500 font-black text-sm">${data.clave_temporal}</span></div>
+                        </div>
+                    </div>
+                `,
+                confirmButtonText: 'Copiar Clave y Cerrar',
+                confirmButtonColor: '#059669'
+            });
+            if (navigator.clipboard) navigator.clipboard.writeText(data.clave_temporal);
+        }
     }
 
     function abrirModalConvalidar(userId = '', nombreAlumno = '') {
@@ -1500,16 +1832,16 @@
             html: `
                 <div class="text-left space-y-3 pt-2">
                     <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Estudiante Universitario *</label>
-                        <select id="adm-conv-user" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">${opcionesAlumnos}</select>
+                        <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Estudiante Universitario *</label>
+                        <select id="adm-conv-user" class="swal2-select !m-0 !w-full !text-xs">${opcionesAlumnos}</select>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Actividad / Convenio Institucional *</label>
-                        <input type="text" id="adm-conv-proyecto" value="Proyección Social Institucional - Universidad Continental" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                        <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Actividad / Convenio Institucional *</label>
+                        <input type="text" id="adm-conv-proyecto" value="Proyección Social Institucional - Universidad Continental" class="swal2-input !m-0 !w-full !text-xs">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Horas a Convalidar *</label>
-                        <input type="number" id="adm-conv-horas" value="25" min="1" max="100" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-emerald-500/40 text-emerald-400 font-black text-sm">
+                        <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Horas a Convalidar *</label>
+                        <input type="number" id="adm-conv-horas" value="25" min="1" max="100" class="swal2-input !m-0 !w-full font-black !text-sm">
                     </div>
                 </div>
             `,
@@ -1517,9 +1849,7 @@
             showCancelButton: true,
             confirmButtonText: 'Emitir Certificado QR',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#10b981',
-            background: '#0f172a',
-            color: '#fff',
+            confirmButtonColor: '#059669',
             preConfirm: () => {
                 return fetch('{{ route("admin.convalidar.horas") }}', {
                     method: 'POST',
@@ -1533,7 +1863,7 @@
             }
         }).then(res => {
             if (res.isConfirmed && res.value.ok) {
-                Swal.fire({ title: '¡Convalidado!', text: res.value.message, icon: 'success', background: '#0f172a', color: '#fff' })
+                Swal.fire({ title: '¡Convalidado!', text: res.value.message, icon: 'success' })
                     .then(() => window.location.reload());
             }
         });
@@ -1545,27 +1875,27 @@
             html: `
                 <div class="text-left space-y-3 pt-2">
                     <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Razón Social / Nombre ONG *</label>
-                        <input type="text" id="adm-ong-name" placeholder="Ej. Fundación Andina Cusco" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                        <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Razón Social / Nombre ONG *</label>
+                        <input type="text" id="adm-ong-name" placeholder="Ej. Fundación Andina Cusco" class="swal2-input !m-0 !w-full !text-xs">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">RUC SUNAT (Prefijo 20/10 + 9 dígitos) *</label>
+                        <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">RUC SUNAT (Prefijo 20/10 + 9 dígitos) *</label>
                         <div class="grid grid-cols-12 gap-2">
-                            <select id="adm-ong-prefijo" class="col-span-5 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-amberGlow-400 font-bold text-xs">
+                            <select id="adm-ong-prefijo" class="col-span-5 swal2-select !m-0 !w-full font-bold !text-xs">
                                 <option value="20">20 • Jurídica</option>
                                 <option value="10">10 • Natural</option>
                             </select>
-                            <input type="text" id="adm-ong-resto" maxlength="9" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,9)" placeholder="9 dígitos" class="col-span-7 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono text-xs">
+                            <input type="text" id="adm-ong-resto" maxlength="9" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,9)" placeholder="9 dígitos" class="col-span-7 swal2-input !m-0 !w-full font-mono !text-xs">
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Distrito Sede</label>
-                            <input type="text" id="adm-ong-distrito" value="Wanchaq - Cusco" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                            <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Distrito Sede</label>
+                            <input type="text" id="adm-ong-distrito" value="Wanchaq - Cusco" class="swal2-input !m-0 !w-full !text-xs">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Correo Institucional *</label>
-                            <input type="email" id="adm-ong-email" placeholder="contacto@ong.org" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                            <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Correo Institucional *</label>
+                            <input type="email" id="adm-ong-email" placeholder="contacto@ong.org" class="swal2-input !m-0 !w-full !text-xs">
                         </div>
                     </div>
                 </div>
@@ -1573,9 +1903,7 @@
             showCancelButton: true,
             confirmButtonText: 'Crear Entidad Verificada',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#f59e0b',
-            background: '#0f172a',
-            color: '#fff',
+            confirmButtonColor: '#d97706',
             preConfirm: () => {
                 const rucCompleto = document.getElementById('adm-ong-prefijo').value + document.getElementById('adm-ong-resto').value;
                 return fetch('{{ route("admin.crear.ong") }}', {
@@ -1592,10 +1920,10 @@
         }).then(res => {
             if (res.isConfirmed) {
                 if (res.value.ok) {
-                    Swal.fire({ title: '¡ONG Registrada!', text: res.value.message, icon: 'success', background: '#0f172a', color: '#fff' })
+                    Swal.fire({ title: '¡ONG Registrada!', text: res.value.message, icon: 'success' })
                         .then(() => window.location.reload());
                 } else {
-                    Swal.fire({ title: 'Atención', text: res.value.message, icon: 'warning', background: '#0f172a', color: '#fff' });
+                    Swal.fire({ title: 'Atención', text: res.value.message, icon: 'warning' });
                 }
             }
         });
@@ -1606,23 +1934,21 @@
             title: 'Enviar Comunicado Institucional',
             html: `
                 <div class="text-left space-y-3 pt-2">
-                    <p class="text-xs text-slate-400">Este aviso aparecerá en la bandeja de notificaciones de todos los usuarios registrados.</p>
+                    <p class="text-xs opacity-75">Este aviso aparecerá en la bandeja de notificaciones de todos los usuarios registrados.</p>
                     <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Asunto del Comunicado *</label>
-                        <input type="text" id="adm-com-titulo" placeholder="Ej. Cierre de convalidación Semestre 2026-II" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
+                        <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Asunto del Comunicado *</label>
+                        <input type="text" id="adm-com-titulo" placeholder="Ej. Cierre de convalidación Semestre 2026-II" class="swal2-input !m-0 !w-full !text-xs">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Mensaje Oficial *</label>
-                        <textarea id="adm-com-msg" rows="3" placeholder="Estimados estudiantes y organizaciones..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs"></textarea>
+                        <label class="block text-[10px] font-bold uppercase opacity-75 mb-1">Mensaje Oficial *</label>
+                        <textarea id="adm-com-msg" rows="3" placeholder="Estimados estudiantes y organizaciones..." class="swal2-textarea !m-0 !w-full !text-xs"></textarea>
                     </div>
                 </div>
             `,
             showCancelButton: true,
             confirmButtonText: 'Difundir Ahora',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#06b6d4',
-            background: '#0f172a',
-            color: '#fff',
+            confirmButtonColor: '#0891b2',
             preConfirm: () => {
                 return fetch('{{ route("admin.comunicado") }}', {
                     method: 'POST',
@@ -1635,7 +1961,7 @@
             }
         }).then(res => {
             if (res.isConfirmed && res.value.ok) {
-                Swal.fire({ title: '¡Comunicado Enviado!', text: res.value.message, icon: 'success', background: '#0f172a', color: '#fff' });
+                Swal.fire({ title: '¡Comunicado Enviado!', text: res.value.message, icon: 'success' });
             }
         });
     }
@@ -1645,16 +1971,14 @@
             title: 'Verificador Oficial de Código QR',
             html: `
                 <div class="text-left space-y-3 pt-2">
-                    <p class="text-xs text-slate-400">Ingresa el código impreso en el diploma para abrir su acta pública de verificación.</p>
-                    <input type="text" id="adm-qr-code" placeholder="Ej. VM-2026-A1B2C3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-cyanNeon-500/40 text-cyanNeon-400 font-mono text-sm uppercase">
+                    <p class="text-xs opacity-75">Ingresa el código impreso en el diploma para abrir su acta pública de verificación.</p>
+                    <input type="text" id="adm-qr-code" placeholder="Ej. VM-2026-A1B2C3" class="swal2-input !m-0 !w-full font-mono !text-sm uppercase">
                 </div>
             `,
             showCancelButton: true,
             confirmButtonText: 'Verificar Autenticidad',
             cancelButtonText: 'Cerrar',
-            confirmButtonColor: '#06b6d4',
-            background: '#0f172a',
-            color: '#fff'
+            confirmButtonColor: '#0891b2'
         }).then(res => {
             if (res.isConfirmed) {
                 const code = document.getElementById('adm-qr-code').value.trim();
@@ -1668,51 +1992,42 @@
             method: 'POST',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
         }).then(r => r.json()).then(data => {
-            Swal.fire({ title: 'Moderación Aplicada', text: data.message, icon: 'success', timer: 1200, showConfirmButton: false, background: '#0f172a', color: '#fff' })
+            Swal.fire({ title: 'Moderación Aplicada', text: data.message, icon: 'success', timer: 1200, showConfirmButton: false })
                 .then(() => window.location.reload());
         });
     }
 
-    function eliminarCampanaAdmin(id, titulo) {
-        Swal.fire({
+    async function eliminarCampanaAdmin(id, titulo, btn = null) {
+        if (btn && btn.dataset.eliminando === '1') return;
+        const confirmado = await window.vmConfirmar({
             title: `¿Eliminar campaña "${titulo}"?`,
             text: 'Se eliminará permanentemente del portal.',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#e11d48',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar',
-            background: '#0f172a',
-            color: '#fff'
-        }).then(res => {
-            if (res.isConfirmed) {
-                fetch(`/admin/campana/${id}`, {
-                    method: 'DELETE',
-                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
-                }).then(() => window.location.reload());
-            }
+            confirmButtonText: 'Sí, eliminar'
         });
+        if (!confirmado) return;
+        if (btn) {
+            btn.dataset.eliminando = '1';
+            btn.disabled = true;
+        }
+        await fetch(`/admin/campana/${id}`, {
+            method: 'DELETE',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+        });
+        window.location.reload();
     }
 
-    function eliminarUsuarioAdmin(id, nombre) {
-        Swal.fire({
+    async function eliminarUsuarioAdmin(id, nombre) {
+        const confirmado = await window.vmConfirmar({
             title: `¿Eliminar cuenta de ${nombre}?`,
             text: 'Esta acción retirará al usuario del padrón del sistema.',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#e11d48',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar',
-            background: '#0f172a',
-            color: '#fff'
-        }).then(res => {
-            if (res.isConfirmed) {
-                fetch(`/admin/usuario/${id}`, {
-                    method: 'DELETE',
-                    headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
-                }).then(() => window.location.reload());
-            }
+            confirmButtonText: 'Sí, eliminar'
         });
+        if (!confirmado) return;
+        await fetch(`/admin/usuario/${id}`, {
+            method: 'DELETE',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+        });
+        window.location.reload();
     }
 </script>
 @endsection

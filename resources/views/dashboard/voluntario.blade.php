@@ -5,6 +5,8 @@
     $metaHoras = 100;
     $porcentajeMeta = min(100, round(($totalHorasCompletadas / $metaHoras) * 100));
     $horasRestantes = max(0, $metaHoras - $totalHorasCompletadas);
+    $rawFotoVol = $user->foto_perfil ?? $user->foto ?? $user->avatar ?? null;
+    $fotoVolUrl = $rawFotoVol ? (str_starts_with($rawFotoVol, 'http') ? $rawFotoVol : asset(ltrim($rawFotoVol, '/'))) : null;
     $historialDonaciones = \Illuminate\Support\Facades\Schema::hasTable('donaciones')
         ? \Illuminate\Support\Facades\DB::table('donaciones')
             ->leftJoin('oportunidades', 'donaciones.oportunidad_id', '=', 'oportunidades.id')
@@ -23,14 +25,26 @@
 
     <!-- CABECERA DEL VOLUNTARIO -->
     <div class="p-8 rounded-3xl glass-card border border-brand-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
-        <div class="space-y-2">
-            <span class="px-3 py-1 rounded-full text-xs font-black bg-brand-500/20 text-brand-400 border border-brand-500/30 inline-block uppercase tracking-wider">
-                <i class="bi bi-person-badge-fill me-1"></i> Panel de Voluntario Universitario
-            </span>
-            <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">{{ $user->name }}</h1>
-            <p class="text-slate-400 text-xs sm:text-sm">
-                DNI: <strong class="text-slate-200">{{ $user->dni ?? '---' }}</strong> • Carrera: <strong class="text-slate-200">{{ $user->carrera ?? 'Estudiante' }}</strong> • Tel: <strong class="text-slate-200">{{ $user->telefono ?? 'Sin teléfono' }}</strong>
-            </p>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+            <div onclick="abrirModalEditarPerfilVoluntario()" title="Cambiar foto de perfil" class="cursor-pointer group relative w-20 h-20 rounded-3xl bg-slate-900 border-2 border-brand-500/40 overflow-hidden flex items-center justify-center shrink-0 shadow-xl">
+                @if($fotoVolUrl)
+                    <img src="{{ $fotoVolUrl }}" alt="{{ $user->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                @else
+                    <span class="text-2xl font-black text-brand-400">{{ mb_strtoupper(mb_substr($user->name ?? 'V', 0, 2)) }}</span>
+                @endif
+                <span class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-brand-500 text-slate-950 flex items-center justify-center text-[11px] shadow">
+                    <i class="bi bi-camera-fill"></i>
+                </span>
+            </div>
+            <div class="space-y-2">
+                <span class="px-3 py-1 rounded-full text-xs font-black bg-brand-500/20 text-brand-400 border border-brand-500/30 inline-block uppercase tracking-wider">
+                    <i class="bi bi-person-badge-fill me-1"></i> Panel de Voluntario Universitario
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">{{ $user->name }}</h1>
+                <p class="text-slate-400 text-xs sm:text-sm">
+                    DNI: <strong class="text-slate-200">{{ $user->dni ?? '---' }}</strong> • Carrera: <strong class="text-slate-200">{{ $user->carrera ?? 'Estudiante' }}</strong> • Tel: <strong class="text-slate-200">{{ $user->telefono ?? 'Sin teléfono' }}</strong>
+                </p>
+            </div>
         </div>
         <div class="flex flex-wrap gap-3">
             <button type="button" onclick="abrirModalEditarPerfilVoluntario()" class="px-4 py-3.5 rounded-2xl bg-slate-900 border border-white/15 hover:border-brand-400/50 text-slate-200 hover:text-brand-300 font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5">
@@ -115,7 +129,6 @@
 
     <!-- CHAT DIRECTO CON COORDINACIÓN UC + NOTIFICACIONES -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
-        <!-- Mini Chat Soporte con el Administrador -->
         <div class="lg:col-span-6 glass-card rounded-3xl border border-cyanNeon-500/30 p-6 flex flex-col justify-between space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div class="flex items-center gap-2.5">
@@ -156,7 +169,6 @@
             </form>
         </div>
 
-        <!-- Avisos y Certificados -->
         <div class="lg:col-span-6 glass-card rounded-3xl border border-slate-800 p-6 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h3 class="text-sm font-black text-white uppercase tracking-wider"><i class="bi bi-bell-fill text-amberGlow-400 me-2"></i>Avisos Institucionales</h3>
@@ -314,6 +326,10 @@
             html: `
                 <div class="text-left space-y-3 pt-2">
                     <div>
+                        <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Foto de Perfil (JPG / PNG / WEBP)</label>
+                        <input type="file" id="perf-vol-foto" accept="image/jpeg,image/png,image/webp" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-xs">
+                    </div>
+                    <div>
                         <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nombre Completo *</label>
                         <input type="text" id="perf-vol-name" value="{{ addslashes($user->name) }}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs">
                     </div>
@@ -344,26 +360,33 @@
             background: '#0f172a',
             color: '#fff',
             preConfirm: () => {
+                const formData = new FormData();
+                formData.append('name', document.getElementById('perf-vol-name').value.trim());
+                formData.append('telefono', document.getElementById('perf-vol-tel').value.trim());
+                formData.append('distrito', document.getElementById('perf-vol-dist').value.trim());
+                formData.append('carrera', document.getElementById('perf-vol-carrera').value.trim());
+                formData.append('password', document.getElementById('perf-vol-pass').value);
+
+                const fileInput = document.getElementById('perf-vol-foto');
+                if (fileInput && fileInput.files && fileInput.files[0]) {
+                    formData.append('foto_perfil', fileInput.files[0]);
+                }
+
                 return fetch("{{ route('perfil.actualizar') }}", {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
-                    body: JSON.stringify({
-                        name: document.getElementById('perf-vol-name').value.trim(),
-                        telefono: document.getElementById('perf-vol-tel').value.trim(),
-                        distrito: document.getElementById('perf-vol-dist').value.trim(),
-                        carrera: document.getElementById('perf-vol-carrera').value.trim(),
-                        password: document.getElementById('perf-vol-pass').value
-                    })
+                    body: formData
                 }).then(r => r.json());
             }
         }).then(res => {
             if (res.isConfirmed && res.value.ok) {
                 Swal.fire({ title: '¡Perfil Actualizado!', text: res.value.message, icon: 'success', background: '#0f172a', color: '#fff' })
                     .then(() => window.location.reload());
+            } else if (res.isConfirmed && res.value && !res.value.ok) {
+                Swal.fire({ title: 'Atención', text: res.value.message, icon: 'warning', background: '#0f172a', color: '#fff' });
             }
         });
     }
